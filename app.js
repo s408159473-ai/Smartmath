@@ -20,6 +20,15 @@ function home() {
     <section class="hero"><div class="hero-copy">
       <span class="eyebrow">وحدة الرياضيات · الصف الخامس والسادس</span>
       <h1>مختبر الأعداد<br>البصري</h1>
+      <section class="hero-welcome" aria-labelledby="welcome-title">
+        <h2 id="welcome-title">استمعي إلى الترحيب</h2>
+        <audio controls preload="none" src="audio/welcome-ar.mp3" aria-labelledby="welcome-title">
+          <a href="audio/welcome-ar.mp3">افتحي التسجيل الصوتي</a>
+        </audio>
+        <details><summary>اقرئي نص الترحيب</summary>
+          <p>أهلًا وسهلًا بكنّ يا طالبات الصف الخامس والسادس في مختبر الأعداد البصري! اليوم، إن شاء الله، سننطلق معًا في رحلة ممتعة في عالم الأعداد. سنرتّب البلاطات، ونبني شجرة العوامل، ونكتشف المضاعفات بالقفز على خط الأعداد. هل أنتنّ مستعدّات؟ هيا نبدأ!</p>
+        </details>
+      </section>
       <dl class="hero-credits">
         <div><dt>تصميم</dt><dd>أ. سندس محمد أبولبن</dd></div>
         <div><dt>إشراف</dt><dd>أ.د. مجدي سعيد عقل</dd></div>
@@ -307,6 +316,7 @@ function dashboard() {
 }
 
 function route() {
+  app.querySelector('.hero-welcome audio')?.pause();
   const [page,section] = (location.hash.slice(1) || 'home').split('/');
   const match = /^lesson-([1-4])$/.exec(page);
   document.querySelectorAll('nav a').forEach(a=>{
