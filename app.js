@@ -331,7 +331,7 @@ welcomePlay.addEventListener('click', async event=>{
 
 function route() {
   const [page,section] = (location.hash.slice(1) || 'home').split('/');
-  welcome.hidden = page !== 'home';
+  welcome.hidden = page !== 'home' && page !== 'welcome';
   if (welcome.hidden) welcomeAudio.pause();
   const match = /^lesson-([1-4])$/.exec(page);
   document.querySelectorAll('nav a').forEach(a=>{
