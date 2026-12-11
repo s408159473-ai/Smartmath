@@ -44,6 +44,7 @@ function home() {
     <div class="grid">${lessons.map((item,id) => `<a class="card" href="#lesson-${id+1}"><span class="mark" aria-hidden="true">${item.icon}</span><h3>${item.title}</h3><p>${item.description}</p><span class="more">${(progress.lessons[id]?.score ?? 0) >= 4 ? 'تم الإتقان · راجع الدرس' : 'افتح الدرس'} ←</span></a>`).join('')}</div></section>
     <section class="final-banner"><div><h3>ساحة الألعاب والألغاز</h3><p class="subtle">ثمانية أنشطة جديدة في العوامل والمضاعفات والأعداد الأولية.</p></div>${buttonLink('games','افتح ساحة الألعاب ←')}</section>
     <section class="final-banner"><div><h3>الاختبار الختامي</h3><p class="subtle">10 أسئلة تحدّد الدروس التي تحتاج إلى مراجعة.</p></div>${buttonLink('final','افتح الاختبار ←',true)}</section>`;
+  app.querySelector('.hero-credits').after(welcome);
 }
 
 function lesson(id, section) {
@@ -348,6 +349,7 @@ function route() {
   else if (page==='progress') dashboard();
   else {
     home();
+    if (page === 'welcome') welcome.scrollIntoView({ block: 'center' });
     if (section === 'goal' || section === 'path') {
       document.getElementById(`${section}-title`).focus({ preventScroll: true });
       document.getElementById(section).scrollIntoView();
