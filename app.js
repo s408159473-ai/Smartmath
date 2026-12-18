@@ -59,6 +59,16 @@ function lesson(id, section) {
     <section class="guide-card" aria-label="التوجيه الصوتي"><p>رحلتك للصف ${studentGrade} · ${item.description}</p><div class="actions"><button class="btn" id="guide-play" type="button">استمعي للتوجيه</button><button class="btn ghost" id="guide-next" type="button">الخطوة التالية</button><button class="btn ghost" id="guide-stop" type="button">إيقاف الصوت</button></div><p id="guide-text" class="feedback" aria-live="polite"></p></section>
     <div class="actions">${buttonLink(`lesson-${id+1}/activity`,'جرّب النشاط',true)}${buttonLink(`lesson-${id+1}/quiz`,'اذهب إلى الاختبار',true)}</div>
     <section class="panel intro"><h2>لماذا نتعلّم؟</h2><p>${item.intro}</p></section>
+    ${id === 0 ? `<section class="panel media-library" aria-labelledby="prime-media-title">
+      <h2 id="prime-media-title">شاهدي واكتشفي</h2>
+      <p>اختاري مقطعًا، راقبي الأمثلة، ثم جرّبي تصنيف الأعداد بنفسك.</p>
+      <div class="video-gallery">
+        <article class="media-card"><video controls preload="metadata" poster="media/prime-composite-challenge.jpg"><source src="media/prime-composite-challenge.mp4" type="video/mp4"></video><h3>تحدّي العدد الأولي والمركب</h3></article>
+        <article class="media-card"><video controls preload="metadata" poster="media/prime-composite-infographic.jpg"><source src="media/prime-composite-infographic.mp4" type="video/mp4"></video><h3>شرح بصري للعوامل</h3></article>
+        <article class="media-card"><video controls preload="metadata" poster="media/classroom-prime-composite.jpg"><source src="media/classroom-prime-composite.mp4" type="video/mp4"></video><h3>الدرس داخل الصف</h3></article>
+      </div>
+      <div class="audio-card"><div><h3>استمعي إلى شرح الدرس</h3><p>تسجيل صوتي مرفق مع درس الأعداد الأولية والمركبة.</p></div><audio controls preload="none"><source src="media/prime-composite-lesson.mp3" type="audio/mpeg">متصفحك لا يدعم تشغيل الصوت.</audio></div>
+    </section>` : ''}
     <section class="panel"><h2>شاهد وافهم</h2><ol>${item.steps.map(step=>`<li class="step">${step}</li>`).join('')}</ol>${workedExample(id)}</section>
     <aside class="panel tip"><h3>انتبه</h3><p>${item.tip}</p></aside>
     <section class="panel" id="activity"><h2>${item.activity}</h2><div id="activity-body"></div></section>
