@@ -124,3 +124,16 @@ progress{accent-color:var(--green);width:100%;height:15px}
 .hero-welcome details{margin-top:5px}
 .hero-welcome summary{cursor:pointer;color:var(--green);font-size:15px;font-weight:800}
 .hero-welcome details p{font-size:16px;margin-top:7px}
+
+/* هوية مستوحاة من ألوان العلم الفلسطيني وأشجار الزيتون */
+:root{--green:#285843;--rust:#9b4932;--sage:#dceadd;--olive:#74824b}
+.top{border-top:5px solid transparent;border-image:linear-gradient(to left,#111 0 33%,#fff 33% 66%,#198754 66% 100%) 1}
+.hero{box-shadow:0 10px 28px #3a4b3210}
+.hero-copy{position:relative}
+.hero-copy:after{content:'زيتون';position:absolute;inset-inline-start:18px;bottom:10px;color:#77804a30;font-size:14px;font-weight:900}
+.grade-picker{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;background:#fffdf7;border:1px solid var(--line);border-radius:9px;color:var(--green);font-weight:800}
+.grade-picker select{font:inherit;color:var(--green);border:0;background:transparent}
+.guide-card{padding:18px;background:#edf3e9;border:1px solid #cbd9c6;border-inline-start:5px solid var(--green);border-radius:15px;margin-top:16px}
+.guide-card .actions{margin-top:12px}
+.guide-card #guide-text{font-size:18px;line-height:1.8}
+button:disabled{opacity:.55;cursor:not-allowed}
