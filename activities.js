@@ -38,15 +38,16 @@ function factorsTree(n) {
 
 function mountInvestigation(id, target) {
   const item = investigations[id];
+  const levelValues = studentGrade === '5' ? item.values.slice(0, 2) : item.values;
   target.innerHTML = `<h2>${item.title}</h2><p>${item.instructions}</p>
-    <div class="actions"><label>${item.label} <select class="activity-select">${item.values.map((value,index)=>`<option value="${index}">${Array.isArray(value) ? value.join(' و') : value}</option>`).join('')}</select></label></div>
+    <div class="actions"><label>${item.label} <select class="activity-select">${levelValues.map((value,index)=>`<option value="${index}">${Array.isArray(value) ? value.join(' و') : value}</option>`).join('')}</select></label></div>
     <div class="experiment demo"></div>
     <aside class="activity-hands"><h3>نشاط عملي في الصف أو المنزل</h3><p>${item.handsOn}</p><p><strong>${item.question}</strong></p>
     <details><summary>قارن إجابتك</summary><p>${item.answer}</p></details></aside>`;
   const select = target.querySelector('select');
   const experiment = target.querySelector('.experiment');
   function start() {
-    const value = item.values[select.value];
+    const value = levelValues[select.value];
     if (id===0) {
       experiment.innerHTML = `<label>عدد الصفوف <select class="activity-select">${Array.from({length:value},(_,i)=>`<option>${i+1}</option>`).join('')}</select></label><div class="chips experiment-tiles"></div><p class="feedback" role="status"></p>`;
       const rows = experiment.querySelector('select');
