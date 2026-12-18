@@ -1,6 +1,8 @@
 const app = document.querySelector('#app');
 const storageKey = 'number-lab-v1';
 let progress = { lessons: {}, final: null };
+let studentGrade = localStorage.getItem('number-lab-grade') || '5';
+let guideStep = 0;
 try {
   const saved = localStorage.getItem(storageKey);
   if (saved) progress = JSON.parse(saved);
@@ -20,6 +22,7 @@ function home() {
     <section class="hero"><div class="hero-copy">
       <span class="eyebrow">وحدة الرياضيات · الصف الخامس والسادس</span>
       <h1>مختبر الأعداد<br>البصري</h1>
+      <label class="grade-picker">أنا طالبة في الصف <select id="grade-picker" aria-label="اختاري صفك"><option value="5" ${studentGrade==='5'?'selected':''}>الخامس</option><option value="6" ${studentGrade==='6'?'selected':''}>السادس</option></select></label>
       <dl class="hero-credits">
         <div><dt>تصميم</dt><dd>أ. سندس محمد أبولبن</dd></div>
         <div><dt>إشراف</dt><dd>أ.د. مجدي سعيد عقل</dd></div>
@@ -45,6 +48,7 @@ function home() {
     <section class="final-banner"><div><h3>ساحة الألعاب والألغاز</h3><p class="subtle">ثمانية أنشطة جديدة في العوامل والمضاعفات والأعداد الأولية.</p></div>${buttonLink('games','افتح ساحة الألعاب ←')}</section>
     <section class="final-banner"><div><h3>الاختبار الختامي</h3><p class="subtle">10 أسئلة تحدّد الدروس التي تحتاج إلى مراجعة.</p></div>${buttonLink('final','افتح الاختبار ←',true)}</section>`;
   app.querySelector('.hero-credits').after(welcome);
+  app.querySelector('#grade-picker').onchange = event => { studentGrade = event.target.value; localStorage.setItem('number-lab-grade', studentGrade); };
 }
 
 function lesson(id, section) {
@@ -52,6 +56,7 @@ function lesson(id, section) {
   app.innerHTML = `<article class="lesson">
     <a class="eyebrow" href="#home">مسار التعلّم</a> <span class="subtle">/ الدرس ${id+1} من 4</span>
     <h1>${item.title}</h1>
+    <section class="guide-card" aria-label="التوجيه الصوتي"><p>رحلتك للصف ${studentGrade} · ${item.description}</p><div class="actions"><button class="btn" id="guide-play" type="button">استمعي للتوجيه</button><button class="btn ghost" id="guide-next" type="button">الخطوة التالية</button><button class="btn ghost" id="guide-stop" type="button">إيقاف الصوت</button></div><p id="guide-text" class="feedback" aria-live="polite"></p></section>
     <div class="actions">${buttonLink(`lesson-${id+1}/activity`,'جرّب النشاط',true)}${buttonLink(`lesson-${id+1}/quiz`,'اذهب إلى الاختبار',true)}</div>
     <section class="panel intro"><h2>لماذا نتعلّم؟</h2><p>${item.intro}</p></section>
     <section class="panel"><h2>شاهد وافهم</h2><ol>${item.steps.map(step=>`<li class="step">${step}</li>`).join('')}</ol>${workedExample(id)}</section>
@@ -62,10 +67,28 @@ function lesson(id, section) {
     <aside class="panel"><h2>بطاقة المراجعة</h2><p>${item.recap}</p></aside>
     <div class="actions">${id ? lessonLink(id-1,'الدرس السابق',true) : buttonLink('home','العودة للرئيسية',true)}${buttonLink(`lesson-${id+1}/activity`,item.activity,true)}${buttonLink(`lesson-${id+1}/investigation`,'نشاط تطبيقي',true)}${id<3 ? lessonLink(id+1,'الدرس التالي ←') : buttonLink('final','الاختبار الختامي ←')}</div>
   </article>`;
+  setupGuide(item);
   [sortActivity, treeActivity, commonActivity, jumpActivity][id](document.querySelector('#activity-body'));
   mountInvestigation(id, document.querySelector('#investigation'));
   quiz(id);
   if (section) document.getElementById(section)?.scrollIntoView();
+}
+
+function setupGuide(item) {
+  const sequence = [item.intro, ...item.steps, item.review];
+  guideStep = 0;
+  const text = document.querySelector('#guide-text');
+  function speak() {
+    if (!('speechSynthesis' in window)) { text.textContent = 'يمكنك قراءة خطوات الدرس هنا. ميزة الصوت غير متاحة في هذا المتصفح.'; return; }
+    speechSynthesis.cancel();
+    text.textContent = sequence[guideStep];
+    const utterance = new SpeechSynthesisUtterance(sequence[guideStep]);
+    utterance.lang = 'ar'; utterance.rate = 0.88;
+    speechSynthesis.speak(utterance);
+  }
+  document.querySelector('#guide-play').onclick = speak;
+  document.querySelector('#guide-next').onclick = () => { guideStep = (guideStep + 1) % sequence.length; speak(); };
+  document.querySelector('#guide-stop').onclick = () => speechSynthesis.cancel();
 }
 
 function treeMarkup(node) {
@@ -332,6 +355,7 @@ welcomePlay.addEventListener('click', async event=>{
 
 function route() {
   const [page,section] = (location.hash.slice(1) || 'home').split('/');
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
   welcome.hidden = page !== 'home' && page !== 'welcome';
   if (welcome.hidden) welcomeAudio.pause();
   const match = /^lesson-([1-4])$/.exec(page);
