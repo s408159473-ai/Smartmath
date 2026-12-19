@@ -69,6 +69,7 @@ function lesson(id, section) {
         <article class="media-card"><video controls preload="metadata" poster="media/prime-composite-challenge.jpg"><source src="media/prime-composite-challenge.mp4" type="video/mp4"></video><h3>تحدّي العدد الأولي والمركب</h3></article>
         <article class="media-card"><video controls preload="metadata" poster="media/prime-composite-infographic.jpg"><source src="media/prime-composite-infographic.mp4" type="video/mp4"></video><h3>شرح بصري للعوامل</h3></article>
         <article class="media-card"><video controls preload="metadata" poster="media/classroom-prime-composite.jpg"><source src="media/classroom-prime-composite.mp4" type="video/mp4"></video><h3>الدرس داخل الصف</h3></article>
+        <article class="media-card"><video controls preload="metadata" poster="media/prime-number-puzzle-poster.jpg"><source src="media/prime-number-puzzle.mp4" type="video/mp4">متصفحك لا يدعم تشغيل الفيديو.</video><h3>لغز الأعداد الأولية الكبير</h3><p class="media-caption">تحدٍّ مرئي لاكتشاف خصائص الأعداد الأولية.</p></article>
       </div>
       <div class="audio-card"><div><h3>استمعي إلى شرح الدرس</h3><p>تسجيل صوتي مرفق مع درس الأعداد الأولية والمركبة.</p></div><audio controls preload="none"><source src="media/prime-composite-lesson.mp3" type="audio/mpeg">متصفحك لا يدعم تشغيل الصوت.</audio></div>
     </section>` : ''}

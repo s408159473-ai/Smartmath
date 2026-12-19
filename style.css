@@ -145,6 +145,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .media-card{min-width:0;background:var(--cream);border:1px solid var(--line);border-radius:13px;overflow:hidden}
 .media-card video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#171717}
 .media-card h3{font-size:17px;padding:10px 12px}
+.media-card .media-caption{padding:0 12px 12px;color:var(--muted);font-size:14px}
 .audio-card{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px;padding:15px;background:#fffdf7;border-inline-start:4px solid var(--rust);border-radius:10px}
 .audio-card h3{font-size:19px}.audio-card p{color:var(--muted);font-size:15px}.audio-card audio{width:min(100%,420px)}
 @media(max-width:600px){.audio-card{align-items:stretch;flex-direction:column}}
