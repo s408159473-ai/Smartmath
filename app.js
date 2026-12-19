@@ -73,6 +73,11 @@ function lesson(id, section) {
       </div>
       <div class="audio-card"><div><h3>استمعي إلى شرح الدرس</h3><p>تسجيل صوتي مرفق مع درس الأعداد الأولية والمركبة.</p></div><audio controls preload="none"><source src="media/prime-composite-lesson.mp3" type="audio/mpeg">متصفحك لا يدعم تشغيل الصوت.</audio></div>
     </section>` : ''}
+    ${id === 1 ? `<section class="panel media-library" aria-labelledby="factorization-media-title">
+      <h2 id="factorization-media-title">شاهدي التحليل خطوة بخطوة</h2>
+      <p>تابعي الشرح المرئي، ثم ابنِي شجرة عوامل بنفسك.</p>
+      <div class="video-gallery"><article class="media-card"><video controls preload="metadata" poster="media/prime-factorization-poster.jpg"><source src="media/prime-factorization.mp4" type="video/mp4">متصفحك لا يدعم تشغيل الفيديو.</video><h3>التحليل إلى العوامل الأولية</h3><p class="media-caption">شرح مرئي لمفهوم التحليل إلى العوامل الأولية.</p></article></div>
+    </section>` : ''}
     <section class="panel"><h2>شاهد وافهم</h2><ol>${item.steps.map(step=>`<li class="step">${step}</li>`).join('')}</ol>${workedExample(id)}</section>
     <aside class="panel tip"><h3>انتبه</h3><p>${item.tip}</p></aside>
     <section class="panel" id="activity"><h2>${item.activity}</h2><div id="activity-body"></div><label class="activity-complete"><input type="checkbox" id="activity-done"> جرّبت النشاط وأنهيته</label></section>
