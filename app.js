@@ -11,6 +11,24 @@ function save() {
   try { localStorage.setItem(storageKey, JSON.stringify(progress)); } catch {}
 }
 
+function celebrateCorrect(target) {
+  const cheers = ['أحسنتِ!','رائع! إجابة ذكية!','ممتاز! واصلي التألق!','يا لها من إجابة رائعة!','أبدعتِ! خطوة أخرى نحو الإتقان!'];
+  const cheer = cheers[Math.floor(Math.random()*cheers.length)];
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return cheer;
+  const host = target.closest('.panel') || target;
+  host.classList.add('celebration-host');
+  host.querySelectorAll(':scope > .balloon-burst').forEach(burst=>burst.remove());
+  const burst = document.createElement('div');
+  burst.className = 'balloon-burst';
+  burst.setAttribute('aria-hidden','true');
+  const colors = ['#e88976','#f0c956','#58a7a0','#a998c9','#75a77c','#e6a5c0'];
+  const positions = [8,22,38,57,73,90];
+  burst.innerHTML = colors.map((color,index)=>`<span class="balloon" style="--balloon:${color};--x:${positions[index]}%;--drift:${index%2?'-':'+'}${14+index*4}px;--delay:${index*65}ms"></span>`).join('');
+  host.append(burst);
+  setTimeout(()=>{burst.remove();if(!host.querySelector(':scope > .balloon-burst')) host.classList.remove('celebration-host');},2200);
+  return cheer;
+}
+
 const buttonLink = (href, label, ghost = false) => `<a class="btn ${ghost ? 'ghost' : ''}" href="#${href}">${label}</a>`;
 const lessonLink = (id, label, ghost = false) => buttonLink(`lesson-${id + 1}`, label, ghost);
 const tiles = (rows, cols, color = '') => `<div class="tiles ${color}" style="--cols:${cols}" role="img" aria-label="${rows} صفوف، في كل صف ${cols} بلاطات">${'<i></i>'.repeat(rows * cols)}</div>`;
@@ -164,7 +182,7 @@ function sortActivity(target) {
     numbers.find(b=>+b.dataset.number === selected).disabled = true;
     baskets[group].querySelector('span').textContent = [...placed].filter(([,g])=>g===group).map(([n])=>n).join('، ');
     choose(undefined);
-    feedback.textContent = placed.size === values.length ? 'أحسنت! صنّفت البلاطات كلها.' : `صحيح! صنّفت ${placed.size} من ${values.length}.`;
+    feedback.textContent = (placed.size === values.length ? 'صنّفتِ البلاطات كلها. ' : `صحيح! صنّفتِ ${placed.size} من ${values.length}. `) + celebrateCorrect(target);
     if (placed.size !== values.length) numbers.find(b=>!b.disabled)?.focus();
   }
   numbers.forEach(b=>{
@@ -182,7 +200,7 @@ function sortActivity(target) {
 function treeActivity(target) {
   let split;
   let complete = false;
-  function render(message = '') {
+  function render(message = '', correctAnswer = false) {
     const pending = split?.[1] ?? 18;
     const model = complete ? [18,split[0],[pending,...(pending===9?[3,3]:[2,3])]] : split ? [18,...split] : 18;
     const choices = !split ? [[2,9],[3,6],[1,18],[4,5]] : pending===9 ? [[3,3],[1,9],[2,4]] : [[2,3],[1,6],[3,3]];
@@ -199,7 +217,8 @@ function treeActivity(target) {
       }
       if (split) complete = true;
       else split = [a,b];
-      render(complete ? 'أحسنت! أطراف الشجرة أولية، و18 = 2 × 3 × 3.' : `صحيح. العدد ${split[1]} مركب، فأكمل تفريعه.`);
+      render(complete ? 'أطراف الشجرة أولية، و18 = 2 × 3 × 3.' : `صحيح. العدد ${split[1]} مركب، فأكمل تفريعه.`,true);
+      if(correctAnswer) target.querySelector('.feedback').textContent += ' ' + celebrateCorrect(target);
       target.querySelector('button').focus();
     });
     target.querySelector('.btn').onclick = ()=>{ split = undefined; complete = false; render(); target.querySelector('button').focus(); };
@@ -225,11 +244,12 @@ function commonActivity(target) {
     selected.add(n);
     b.setAttribute('aria-pressed','true');
     intersection.innerHTML = common.filter(v=>selected.has(v)).map(v=>`<button class="chip" data-common="${v}" aria-label="اختر ${v} عاملاً مشتركاً أكبر">${v}</button>`).join('');
-    feedback.textContent = selected.size===3 ? 'الآن اختر أكبر بطاقة في منطقة التقاطع.' : 'صحيح! تابع البحث عن بقية العوامل المشتركة.';
+    feedback.textContent = (selected.size===3 ? 'صحيح! الآن اختر أكبر بطاقة في منطقة التقاطع.' : 'صحيح! تابع البحث عن بقية العوامل المشتركة.') + ' ' + celebrateCorrect(target);
     intersection.querySelectorAll('button').forEach(card=>card.onclick = ()=>{
       const correct = selected.size===3 && +card.dataset.common===4;
       feedback.classList.toggle('error',!correct);
       feedback.textContent = correct ? 'أحسنت! ع.م.أ للعددين 8 و12 يساوي 4.' : selected.size<3 ? 'اجمع كل العوامل المشتركة أولاً.' : 'اختر العدد الأكبر في منطقة التقاطع.';
+      if(correct) feedback.textContent += ' ' + celebrateCorrect(target);
     });
   });
   target.querySelector('.btn').onclick = ()=>{ commonActivity(target); target.querySelector('button').focus(); };
@@ -346,8 +366,9 @@ function ask(target, question, done, lessonId) {
       options.forEach(button=>button.disabled=true);
       feedback.classList.toggle('error',!right);
       if(right) {
-        if(attempts===1) feedback.textContent='إجابة صحيحة! '+reason;
-        else feedback.textContent='وصلت إلى الإجابة بعد التلميح. '+reason;
+        const cheer=celebrateCorrect(target);
+        if(attempts===1) feedback.textContent='إجابة صحيحة! '+reason+' '+cheer;
+        else feedback.textContent='وصلت إلى الإجابة بعد التلميح. '+reason+' '+cheer;
         const next=document.createElement('button');
         next.className='btn'; next.textContent='متابعة ←'; actions.append(next);
         next.onclick=()=>done(attempts===1,false);
@@ -393,6 +414,8 @@ function placementTest() {
     const suggested=missed.length?missed:[0,1,2,3];
     const output=app.querySelector('#placement-result');
     output.innerHTML='<section class="panel"><h2>مسار البداية المقترح</h2><p>'+(missed.length?'ابدئي بمراجعة المهارات التي تحتاج إلى تدريب:':'إجاباتك صحيحة. يمكنك بدء الرحلة من الدرس الأول أو مراجعة المهارات الأربع:')+'</p><ul>'+suggested.map(id=>'<li>'+lessonLink(id,lessons[id].title+' ←')+'</li>').join('')+'</ul></section>';
+    const correctCount=questions.length-missed.length;
+    if(correctCount) output.querySelector('.panel').querySelector('p').textContent+=' '+celebrateCorrect(output.querySelector('.panel'));
     form.hidden=true;
   };
 }
@@ -414,6 +437,7 @@ function finalExam() {
     form.hidden = true;
     const result = document.querySelector('#result');
     result.innerHTML = resultMarkup(progress.final) + `<div class="actions"><button class="btn ghost" id="retry-final">أعد الاختبار</button>${buttonLink('progress','عرض تقدّمي',true)}</div>`;
+    if(score===finalQuestions.length) result.querySelector('.panel p').textContent+=' '+celebrateCorrect(result.querySelector('.panel'));
     result.querySelector('#retry-final').onclick = ()=>{ finalExam(); app.querySelector('input').focus(); };
     result.querySelector('h2').focus();
   };

@@ -159,6 +159,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 @keyframes float-gently{0%,100%{transform:rotate(-9deg) translateY(0)}50%{transform:rotate(-7deg) translateY(-7px)}}
 @keyframes float-alt{0%,100%{transform:rotate(9deg) translateY(-15px)}50%{transform:rotate(7deg) translateY(-22px)}}
 @keyframes feedback-pop{0%{opacity:.3;transform:scale(.98)}100%{opacity:1;transform:scale(1)}}
+@keyframes balloon-rise{0%{opacity:0;transform:translate3d(0,0,0) rotate(-8deg)}15%{opacity:1}100%{opacity:0;transform:translate3d(var(--drift),-245px,0) rotate(12deg)}}
 @media(prefers-reduced-motion:no-preference){
   main>.hero,main>.goal,main>#path,main>.final-banner,main>.lesson{animation:rise-in .55s cubic-bezier(.2,.7,.25,1) both}
   main>.goal{animation-delay:.06s}main>#path{animation-delay:.12s}
@@ -185,6 +186,11 @@ button:disabled{opacity:.55;cursor:not-allowed}
   .media-card:hover,.final-banner:hover{transform:translateY(-3px);box-shadow:0 8px 18px #397b8018}
   .feedback:not(:empty){animation:feedback-pop .22s ease-out both}
 }
+.celebration-host{position:relative;overflow:hidden}
+.balloon-burst{position:absolute;inset:0;z-index:8;overflow:hidden;pointer-events:none}
+.balloon{position:absolute;left:var(--x);bottom:-36px;width:24px;height:31px;border-radius:52% 52% 47% 47%;background:var(--balloon);box-shadow:inset -4px -4px 0 #00000012,0 2px 5px #29424d20;animation:balloon-rise 1.9s cubic-bezier(.18,.65,.35,1) var(--delay) both}
+.balloon::before{content:"";position:absolute;top:100%;left:50%;height:21px;border-inline-start:1px solid #66767a88}
+.balloon::after{content:"";position:absolute;bottom:-4px;left:calc(50% - 4px);border-inline:4px solid transparent;border-top:6px solid var(--balloon)}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }

@@ -106,7 +106,7 @@ function mountInvestigation(id, target) {
         experiment.querySelector('.feedback').textContent = `الدقيقة ${minute}. ${message}` + (firstMeeting ? ` أول انطلاق مشترك بعد البداية في الدقيقة ${firstMeeting}.` : '');
       }
       const [check,advance,reset] = experiment.querySelectorAll('button');
-      check.onclick = ()=>{ const input=experiment.querySelector('input'); const meeting=[...Array(241).keys()].find(n=>n>0&&n%value[0]===0&&n%value[1]===0); experiment.querySelector('.feedback').textContent=Number(input.value)===meeting ? 'إجابة صحيحة! أول لقاء بعد البداية في الدقيقة '+meeting+'.' : 'ليس بعد. قارني مضاعفات العددين، ثم حاولي ثانية.'; };
+      check.onclick = ()=>{ const input=experiment.querySelector('input'); const meeting=[...Array(241).keys()].find(n=>n>0&&n%value[0]===0&&n%value[1]===0); const feedback=experiment.querySelector('.feedback'); const correct=Number(input.value)===meeting; feedback.textContent=correct ? 'أول لقاء بعد البداية في الدقيقة '+meeting+'. '+celebrateCorrect(target) : 'ليس بعد. قارني مضاعفات العددين، ثم حاولي ثانية.'; };
       advance.onclick = ()=>{ minute++; show(); };
       reset.onclick = ()=>{ minute = firstMeeting = 0; show(); };
       show();

@@ -78,7 +78,7 @@ function playGame(id) {
       progress.games ??= {};
       progress.games[id] = true;
       save();
-      feedback.textContent = 'أحسنت! ' + game.reason;
+      feedback.textContent = game.reason + ' ' + celebrateCorrect(form);
     } else {
       feedback.textContent = isProduct && product()>game.product ? 'تجاوزت 60. تراجع عن آخر مفتاح وحاول من جديد.' :
         'جرّب مرة أخرى. راجع التلميح واختبر إجابتك.';
