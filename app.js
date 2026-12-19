@@ -78,6 +78,11 @@ function lesson(id, section) {
       <p>تابعي الشرح المرئي، ثم ابنِي شجرة عوامل بنفسك.</p>
       <div class="video-gallery"><article class="media-card"><video controls preload="metadata" poster="media/prime-factorization-poster.jpg"><source src="media/prime-factorization.mp4" type="video/mp4">متصفحك لا يدعم تشغيل الفيديو.</video><h3>التحليل إلى العوامل الأولية</h3><p class="media-caption">شرح مرئي لمفهوم التحليل إلى العوامل الأولية.</p></article></div>
     </section>` : ''}
+    ${id === 3 ? `<section class="panel media-library" aria-labelledby="lcm-media-title">
+      <h2 id="lcm-media-title">شاهدي المضاعفات في مواعيدنا</h2>
+      <p>تابعي كيف يساعد المضاعف المشترك الأصغر في معرفة أول موعد تتزامن فيه الأحداث المتكررة.</p>
+      <div class="video-gallery"><article class="media-card vertical"><video controls preload="metadata" poster="media/lcm-schedules-poster.jpg"><source src="media/lcm-schedules.mp4" type="video/mp4">متصفحك لا يدعم تشغيل الفيديو.</video><h3>كيف يضبط م.م.أ مواعيدنا؟</h3><p class="media-caption">مثال بصري على تزامن المواعيد المتكررة.</p></article></div>
+    </section>` : ''}
     <section class="panel"><h2>شاهد وافهم</h2><ol>${item.steps.map(step=>`<li class="step">${step}</li>`).join('')}</ol>${workedExample(id)}</section>
     <aside class="panel tip"><h3>انتبه</h3><p>${item.tip}</p></aside>
     <section class="panel" id="activity"><h2>${item.activity}</h2><div id="activity-body"></div><label class="activity-complete"><input type="checkbox" id="activity-done"> جرّبت النشاط وأنهيته</label></section>
