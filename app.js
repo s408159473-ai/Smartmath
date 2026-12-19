@@ -1,6 +1,6 @@
 const app = document.querySelector('#app');
 const storageKey = 'number-lab-v1';
-let progress = { lessons: {}, final: null };
+let progress = { lessons: {}, final: null, guidedCorrect: 0 };
 let studentGrade = localStorage.getItem('number-lab-grade') || '5';
 let guideStep = 0;
 try {
@@ -14,7 +14,7 @@ function save() {
 const buttonLink = (href, label, ghost = false) => `<a class="btn ${ghost ? 'ghost' : ''}" href="#${href}">${label}</a>`;
 const lessonLink = (id, label, ghost = false) => buttonLink(`lesson-${id + 1}`, label, ghost);
 const tiles = (rows, cols, color = '') => `<div class="tiles ${color}" style="--cols:${cols}" role="img" aria-label="${rows} صفوف، في كل صف ${cols} بلاطات">${'<i></i>'.repeat(rows * cols)}</div>`;
-const mastered = () => lessons.filter((_, id) => (progress.lessons[id]?.score ?? 0) >= 4).length;
+const mastered = () => lessons.filter((_, id) => (progress.lessons[id]?.firstScore ?? progress.lessons[id]?.score ?? 0) >= 4 && progress.lessons[id]?.activityCompleted).length;
 
 function home() {
   const next = lessons.findIndex((_, id) => (progress.lessons[id]?.score ?? 0) < 4);
@@ -45,8 +45,10 @@ function home() {
     </section>
     <section id="path" aria-labelledby="path-title"><div class="headline"><div><h2 id="path-title" tabindex="-1">مسار التعلّم</h2><p>أربعة دروس في نظرية الأعداد</p></div><strong>${mastered()} من 4 دروس متقنة</strong></div>
     <div class="grid">${lessons.map((item,id) => `<a class="card" href="#lesson-${id+1}"><span class="mark" aria-hidden="true">${item.icon}</span><h3>${item.title}</h3><p>${item.description}</p><span class="more">${(progress.lessons[id]?.score ?? 0) >= 4 ? 'تم الإتقان · راجع الدرس' : 'افتح الدرس'} ←</span></a>`).join('')}</div></section>
+    <section class="final-banner"><div><h3>اختبار تمهيدي اختياري</h3><p class="subtle">أربعة أسئلة تساعدك على اختيار نقطة البداية.</p></div>${buttonLink('placement','ابدأ الاختبار التمهيدي ←',true)}</section>
     <section class="final-banner"><div><h3>ساحة الألعاب والألغاز</h3><p class="subtle">ثمانية أنشطة جديدة في العوامل والمضاعفات والأعداد الأولية.</p></div>${buttonLink('games','افتح ساحة الألعاب ←')}</section>
-    <section class="final-banner"><div><h3>الاختبار الختامي</h3><p class="subtle">10 أسئلة تحدّد الدروس التي تحتاج إلى مراجعة.</p></div>${buttonLink('final','افتح الاختبار ←',true)}</section>`;
+    <section class="final-banner"><div><h3>الاختبار الختامي</h3><p class="subtle">10 أسئلة تحدّد الدروس التي تحتاج إلى مراجعة.</p></div>${buttonLink('final','افتح الاختبار ←',true)}</section>
+    <section class="final-banner"><div><h3>للمعلمة</h3><p class="subtle">مخرجات التعلم، مسار الحصة، وأخطاء شائعة للملاحظة.</p></div>${buttonLink('teacher','افتح دليل المعلمة ←',true)}</section>`;
   app.querySelector('.hero-credits').after(welcome);
   app.querySelector('#grade-picker').onchange = event => { studentGrade = event.target.value; localStorage.setItem('number-lab-grade', studentGrade); };
 }
@@ -58,6 +60,7 @@ function lesson(id, section) {
     <h1>${item.title}</h1>
     <section class="guide-card" aria-label="التوجيه الصوتي"><p>رحلتك للصف ${studentGrade} · ${item.description}</p><div class="actions"><button class="btn" id="guide-play" type="button">استمعي للتوجيه</button><button class="btn ghost" id="guide-next" type="button">الخطوة التالية</button><button class="btn ghost" id="guide-stop" type="button">إيقاف الصوت</button></div><p id="guide-text" class="feedback" aria-live="polite"></p></section>
     <div class="actions">${buttonLink(`lesson-${id+1}/activity`,'جرّب النشاط',true)}${buttonLink(`lesson-${id+1}/quiz`,'اذهب إلى الاختبار',true)}</div>
+    <section class="panel outcomes"><h2>ستتعلم في هذا الدرس أن</h2><ul>${item.outcomes.map(outcome=>`<li>${outcome}</li>`).join('')}</ul></section>
     <section class="panel intro"><h2>لماذا نتعلّم؟</h2><p>${item.intro}</p></section>
     ${id === 0 ? `<section class="panel media-library" aria-labelledby="prime-media-title">
       <h2 id="prime-media-title">شاهدي واكتشفي</h2>
@@ -71,13 +74,15 @@ function lesson(id, section) {
     </section>` : ''}
     <section class="panel"><h2>شاهد وافهم</h2><ol>${item.steps.map(step=>`<li class="step">${step}</li>`).join('')}</ol>${workedExample(id)}</section>
     <aside class="panel tip"><h3>انتبه</h3><p>${item.tip}</p></aside>
-    <section class="panel" id="activity"><h2>${item.activity}</h2><div id="activity-body"></div></section>
+    <section class="panel" id="activity"><h2>${item.activity}</h2><div id="activity-body"></div><label class="activity-complete"><input type="checkbox" id="activity-done"> جرّبت النشاط وأنهيته</label></section>
     <section class="panel" id="investigation"></section>
     <section class="panel" id="quiz"><h2>اختبار سريع</h2><div id="quiz-body"></div></section>
     <aside class="panel"><h2>بطاقة المراجعة</h2><p>${item.recap}</p></aside>
     <div class="actions">${id ? lessonLink(id-1,'الدرس السابق',true) : buttonLink('home','العودة للرئيسية',true)}${buttonLink(`lesson-${id+1}/activity`,item.activity,true)}${buttonLink(`lesson-${id+1}/investigation`,'نشاط تطبيقي',true)}${id<3 ? lessonLink(id+1,'الدرس التالي ←') : buttonLink('final','الاختبار الختامي ←')}</div>
   </article>`;
   setupGuide(item);
+  document.querySelector('#activity-done').checked = Boolean(progress.lessons[id]?.activityCompleted);
+  document.querySelector('#activity-done').onchange = event => { progress.lessons[id] = { ...(progress.lessons[id] ?? {}), activityCompleted: event.target.checked }; save(); quiz(id); };
   [sortActivity, treeActivity, commonActivity, jumpActivity][id](document.querySelector('#activity-body'));
   mountInvestigation(id, document.querySelector('#investigation'));
   quiz(id);
@@ -238,7 +243,7 @@ function jumpActivity(target) {
     }).join('');
     buttons[0].disabled = two===30;
     buttons[1].disabled = five===30;
-    target.querySelector('.feedback').textContent = `قفزات 2 وصلت إلى ${two}، وقفزات 5 إلى ${five}.` + (two>=10 && five>=10 ? ' أول نقطة مشتركة هي 10، إذن م.م.أ = 10.' : '');
+      target.querySelector('.feedback').textContent = `قفزات 2 وصلت إلى ${two}، وقفزات 5 إلى ${five}.` + (two>=10 && five>=10 ? ' أوقف القفزات، واكتب أول نقطة مشتركة في المربع للتحقق.' : '');
   }
   buttons[0].onclick = ()=>{ two+=2; draw(); };
   buttons[1].onclick = ()=>{ five+=5; draw(); };
@@ -247,68 +252,145 @@ function jumpActivity(target) {
 }
 
 const practice = [
-  ['هل 9 أولي أم مركب؟',['أولي','مركب'],1,'لـ 9 ثلاثة عوامل هي 1 و3 و9.'],
-  ['أكمل الشجرة: إذا بدأت بـ 2 × 6 لتحليل 12، كيف تفرّع 6؟',['1 × 6','2 × 3'],1,'العددان 2 و3 أوليان وحاصل ضربهما 6.'],
-  ['من بين 1 و2 و4، ما أكبر عامل مشترك للعددين 8 و12؟',['2','4'],1,'العدد 4 يقسم 8 و12، وهو أكبر من 1 و2.'],
-  ['ما أول عدد موجب في القائمتين: 2، 4، 6، 8؛ و3، 6، 9؟',['3','6'],1,'تصل قفزات 2 وقفزات 3 لأول مرة إلى النقطة 6.']
+  [
+    ['هل 9 أولي أم مركب؟',['أولي','مركب','حالة خاصة','زوجي'],1,'للعدد 9 العوامل 1 و3 و9.'],
+    ['أي عدد أولي؟',['21','25','29','33'],2,'لا يقبل 29 القسمة إلا على 1 و29.'],
+    ['كم عاملًا للعدد 15؟',['عاملان','3 عوامل','4 عوامل','عامل واحد'],2,'عوامل 15 هي 1 و3 و5 و15.']
+  ],
+  [
+    ['حلّل 18 إلى عوامل أولية.',['2 × 9','2 × 3 × 3','3 × 6','1 × 18'],1,'واصل تحليل 9 إلى 3 × 3.'],
+    ['أي عامل يحتاج إلى تحليل في 2 × 15؟',['2','15','كلاهما','لا واحد منهما'],1,'15 عدد مركب، ويساوي 3 × 5.'],
+    ['ما التحليل الأولي للعدد 28؟',['4 × 7','2 × 2 × 7','2 × 14','1 × 28'],1,'حلّل 4 إلى 2 × 2.']
+  ],
+  [
+    ['ما ع.م.أ للعددين 9 و15؟',['2','3','5','45'],1,'العامل 3 يقسم العددين، وهو الأكبر المشترك.'],
+    ['ما ع.م.أ للعددين 16 و20؟',['2','4','8','80'],1,'أكبر عامل مشترك بينهما هو 4.'],
+    ['ما أكبر عدد من السلال لتوزيع 12 برتقالة و18 ليمونة بالتساوي؟',['2','3','6','12'],2,'6 أكبر عدد يقسم 12 و18 دون باقٍ.']
+  ],
+  [
+    ['ما م.م.أ للعددين 3 و7؟',['10','14','21','28'],2,'أول مضاعف مشترك موجب هو 21.'],
+    ['ما م.م.أ للعددين 4 و10؟',['14','20','30','40'],1,'20 أصغر عدد يقبل القسمة على 4 و10.'],
+    ['حافلة تنطلق كل 6 دقائق وأخرى كل 8 دقائق. متى تلتقيان عند المحطة؟',['14 دقيقة','18 دقيقة','24 دقيقة','48 دقيقة'],2,'أصغر مضاعف مشترك موجب لـ6 و8 هو 24.']
+  ]
 ];
-
+function shuffle(items) {
+  const result = [...items];
+  for (let i=result.length-1; i>0; i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [result[i],result[j]]=[result[j],result[i]];
+  }
+  return result;
+}
+function prepareQuestion(question) {
+  const [prompt, choices, correct, reason] = question;
+  const options=shuffle(choices.map((text,index)=>({text,correct:index===correct})));
+  return [prompt, options.map(option=>option.text), options.findIndex(option=>option.correct), reason];
+}
 function quiz(id) {
   const target = document.querySelector('#quiz-body');
   const item = lessons[id];
-  let index = 0;
-  let score = 0;
+  const record = progress.lessons[id] ?? {};
+  if (!record.activityCompleted) {
+    target.innerHTML = '<p>جرّب نشاط الدرس أولًا، ثم ضع علامة إكماله لفتح الاختبار.</p><div class="actions"><a class="btn" href="#lesson-' + (id+1) + '/activity">اذهب إلى النشاط</a></div>';
+    return;
+  }
+  const previous = record.lastQuestions ?? [];
+  const freshPool = item.questions.filter(question=>!previous.includes(question[0]));
+  const selected = shuffle(freshPool.length>=5 ? freshPool : item.questions).slice(0,5).map(prepareQuestion);
+  const used = selected.map(question=>question[0]);
+  let index=0;
+  let firstScore=0;
   function render() {
-    if (index===item.questions.length) {
-      progress.lessons[id] = { score };
+    if (index===selected.length) {
+      const previousAttempts=record.attempts ?? [];
+      progress.lessons[id] = { ...record, score:firstScore, firstScore, attempts:[...previousAttempts,firstScore], lastQuestions:used, activityCompleted:true };
       save();
-      const next = id<3 ? lessonLink(id+1,'انتقل إلى الدرس التالي ←') : buttonLink('final','انتقل إلى الاختبار الختامي ←');
-      target.innerHTML = `<h3 tabindex="-1">نتيجتك · ${score} من 5</h3><p>${score>=4 ? 'أتقنت المهارة. واصل رحلتك.' : item.review}</p><div class="actions">${score>=4 ? next : buttonLink(`lesson-${id+1}/activity`,'راجع النشاط')}<button class="btn ghost" id="retry-quiz">أعد الاختبار</button></div>`;
-      target.querySelector('#retry-quiz').onclick = ()=>{ quiz(id); target.querySelector('h3').focus(); };
+      const passed=firstScore>=4;
+      const next=id<3?lessonLink(id+1,'انتقل إلى الدرس التالي ←'):buttonLink('final','انتقل إلى الاختبار الختامي ←');
+      target.innerHTML='<h3 tabindex="-1">نتيجتك في المحاولة الأولى · '+firstScore+' من 5</h3><p>'+(passed?'أتقنت المهارة. أحسنت!':'أكملت الاختبار. راجع النشاط ثم حاول بأسئلة جديدة.')+'</p><div class="actions">'+(passed?next:buttonLink('lesson-'+(id+1)+'/activity','راجع النشاط'))+'<button class="btn ghost" id="retry-quiz">محاولة جديدة بأسئلة مختلفة</button></div>';
+      target.querySelector('#retry-quiz').onclick=()=>quiz(id);
       return;
     }
-    target.innerHTML = `<p class="subtle">السؤال ${index+1} من 5</p><div id="quiz-question"></div>`;
-    ask(target.querySelector('#quiz-question'),item.questions[index],correct=>{
-      if (correct) score++;
+    target.innerHTML='<p class="subtle">السؤال '+(index+1)+' من 5</p><div id="quiz-question"></div>';
+    ask(target.querySelector('#quiz-question'),selected[index],(firstTry, guidedCorrect)=>{
+      if(firstTry) firstScore++;
       index++;
       render();
-      target.querySelector('h3').focus();
+      target.querySelector('h3')?.focus();
     },id);
   }
   render();
 }
-
 function ask(target, question, done, lessonId) {
-  const [prompt, choices, correct, reason] = question;
-  target.innerHTML = `<h3 tabindex="-1">${prompt}</h3><div class="options">${choices.map((choice,index)=>`<button class="choice" data-choice="${index}">${choice}</button>`).join('')}</div><p class="feedback" role="status"></p><div class="actions"></div>`;
-  const options = [...target.querySelectorAll('.choice')];
-  const feedback = target.querySelector('.feedback');
-  const actions = target.querySelector('.actions');
-  options.forEach(option=>option.onclick = ()=>{
-    const right = +option.dataset.choice===correct;
-    options.forEach(b=>b.disabled=true);
-    options[correct].classList.add('correct');
-    if (!right) option.classList.add('wrong');
-    feedback.classList.toggle('error',!right);
-    feedback.textContent = (right ? 'صحيح! ' : 'راجع الفكرة. ') + reason;
-    const next = document.createElement('button');
-    next.className = 'btn';
-    next.textContent = right ? 'متابعة ←' : lessonId === undefined ? 'متابعة ←' : 'جرّب سؤالاً موجّهًا ←';
-    actions.append(next);
-    next.onclick = ()=>{
-      if (!right && lessonId !== undefined) {
-        ask(target,practice[lessonId],()=>done(false));
-        target.querySelector('h3').focus();
-      } else done(right);
-    };
-    next.focus();
+  const [prompt,choices,correct,reason]=question;
+  let attempts=0;
+  function renderQuestion() {
+    target.innerHTML='<h3 tabindex="-1">'+prompt+'</h3><div class="options">'+choices.map((choice,index)=>'<button class="choice" data-choice="'+index+'">'+choice+'</button>').join('')+'</div><p class="feedback" role="status"></p><div class="actions"></div>';
+    const options=[...target.querySelectorAll('.choice')];
+    const feedback=target.querySelector('.feedback');
+    const actions=target.querySelector('.actions');
+    options.forEach(option=>option.onclick=()=>{
+      const right=Number(option.dataset.choice)===correct;
+      attempts++;
+      options.forEach(button=>button.disabled=true);
+      feedback.classList.toggle('error',!right);
+      if(right) {
+        if(attempts===1) feedback.textContent='إجابة صحيحة! '+reason;
+        else feedback.textContent='وصلت إلى الإجابة بعد التلميح. '+reason;
+        const next=document.createElement('button');
+        next.className='btn'; next.textContent='متابعة ←'; actions.append(next);
+        next.onclick=()=>done(attempts===1,false);
+      } else if(attempts===1) {
+        const hints=['فكّر في عدد العوامل، وتذكّر أن للعدد 1 حالة خاصة.','واصل تفريع العامل المركب حتى تصبح جميع النهايات أعدادًا أولية.','العامل يقسم العدد دون باقٍ؛ ابحث عن الأكبر المشترك.','اكتب المضاعفات المشتركة الموجبة وابحث عن أولها.'];
+        feedback.textContent='تلميح: '+(hints[lessonId] ?? 'اقرأ المطلوب مرة أخرى، واستبعد الخيارات التي لا توافق المفهوم.')+' حاول مرة ثانية.';
+        options.forEach(button=>button.disabled=false);
+      } else {
+        options[correct].classList.add('correct');
+        feedback.textContent='الإجابة الصحيحة: '+choices[correct]+'. '+reason;
+        const next=document.createElement('button');
+        next.className='btn'; next.textContent=lessonId===undefined?'متابعة ←':'انتقل إلى سؤال موجّه ←'; actions.append(next);
+        next.onclick=()=>{
+          if(lessonId!==undefined) startPractice(target,lessonId,()=>done(false,true));
+          else done(false,false);
+        };
+      }
+    });
+  }
+  renderQuestion();
+}
+function startPractice(target,lessonId,complete) {
+  const questions=practice[lessonId];
+  const index=(progress.lessons[lessonId]?.guidedIndex??0)%questions.length;
+  const question=prepareQuestion(questions[index]);
+  ask(target,question,(correct)=>{
+    progress.lessons[lessonId]??={};
+    progress.lessons[lessonId].guidedIndex=index+1;
+    if(correct) progress.guidedCorrect=(progress.guidedCorrect??0)+1;
+    save();
+    complete();
   });
 }
 
+function placementTest() {
+  const questions=lessons.map((lesson,id)=>({id,question:lesson.questions[0]}));
+  app.innerHTML='<article class="lesson"><h1>اختبار تمهيدي</h1><p>أجيبي عن سؤال واحد في كل مهارة لتختاري الدرس المناسب.</p><form class="panel">'+questions.map(({question},i)=>'<fieldset><legend>'+(i+1)+'. '+question[0]+'</legend>'+question[1].map((choice,j)=>'<label><input type="radio" name="p'+i+'" value="'+j+'" required>'+choice+'</label>').join('')+'</fieldset>').join('')+'<div class="actions"><button class="btn" type="submit">اعرضي اقتراح المراجعة</button><a class="btn ghost" href="#home/path">تخطّي الاختبار</a></div></form><div id="placement-result"></div></article>';
+  const form=app.querySelector('form');
+  form.onsubmit=event=>{
+    event.preventDefault();
+    const data=new FormData(form);
+    const missed=questions.filter(({id,question},i)=>Number(data.get('p'+i))!==question[2]).map(entry=>entry.id);
+    const suggested=missed.length?missed:[0,1,2,3];
+    const output=app.querySelector('#placement-result');
+    output.innerHTML='<section class="panel"><h2>مسار البداية المقترح</h2><p>'+(missed.length?'ابدئي بمراجعة المهارات التي تحتاج إلى تدريب:':'إجاباتك صحيحة. يمكنك بدء الرحلة من الدرس الأول أو مراجعة المهارات الأربع:')+'</p><ul>'+suggested.map(id=>'<li>'+lessonLink(id,lessons[id].title+' ←')+'</li>').join('')+'</ul></section>';
+    form.hidden=true;
+  };
+}
+
 function finalExam() {
+  const shuffledQuestions = shuffle(finalQuestions.map((question, original) => ({question, original})));
   app.innerHTML = `<article class="lesson"><a class="eyebrow" href="#home">مسار التعلّم</a><h1>الاختبار الختامي</h1>
-    <p>أجب عن الأسئلة العشرة، ثم أرسل إجاباتك لتعرف نتيجتك والدروس التي تحتاج إلى مراجعة.</p>
-    <form class="panel">${finalQuestions.map(([prompt,choices],id)=>`<fieldset><legend>${id+1}. ${prompt}</legend>${choices.map((option,index)=>`<label><input type="radio" name="q${id}" value="${index}" required>${option}</label>`).join('')}</fieldset>`).join('')}
+    <p>أجيبي عن الأسئلة العشرة، ثم أرسلي إجاباتك لتعرفي نتيجتك والدروس التي تحتاجين إلى مراجعة.</p>
+    <form class="panel">${shuffledQuestions.map(({question,original},id)=>{const [prompt,choices]=question; return `<fieldset><legend>${id+1}. ${prompt}</legend>${shuffle(choices.map((option,index)=>({option,index}))).map(({option,index})=>`<label><input type="radio" name="q${original}" value="${index}" required>${option}</label>`).join('')}</fieldset>`}).join('')}
     <button class="btn" type="submit">أرسل الإجابات</button></form><div id="result"></div></article>`;
   const form = app.querySelector('form');
   form.onsubmit = event=>{
@@ -329,15 +411,24 @@ function finalExam() {
 function resultMarkup(result) {
   const review = [...new Set(result.incorrect.flatMap(i=>finalQuestions[i][4]))].sort();
   return `<section class="panel"><h2 tabindex="-1">نتيجتك · ${result.score} من 10</h2>
-    <p>${review.length ? 'أحسنت إكمال الاختبار. جرّب الأنشطة في الدروس المقترحة ثم أعد المحاولة.' : 'أحسنت! أجبت عن جميع الأسئلة إجابة صحيحة.'}</p>
+    <p>${result.score < 5 ? 'نتيجتك أقل من 5 إجابات صحيحة. لا تقلقي؛ راجعي الدروس المقترحة وجرّبي من جديد.' : review.length ? 'أحسنتِ! راجعي الدروس المقترحة لتثبيت ما تعلّمتِه.' : 'أحسنتِ! أجبتِ عن جميع الأسئلة إجابة صحيحة.'}</p>
     ${review.length ? `<h3 style="margin-top:15px">دروس للمراجعة</h3><ul>${review.map(id=>`<li><a class="eyebrow" href="#lesson-${id+1}/activity">${lessons[id].title} ←</a><p>${lessons[id].review}</p></li>`).join('')}</ul>
     <details><summary>راجع الأسئلة التي أخطأت فيها</summary><ol>${result.incorrect.map(i=>`<li value="${i+1}"><strong>${finalQuestions[i][0]}</strong><p>${finalQuestions[i][3]}</p></li>`).join('')}</ol></details>` : ''}</section>`;
 }
 
 function dashboard() {
-  app.innerHTML = `<article class="lesson"><h1>تقدّمي</h1><section class="panel"><h2>إتقان الدروس</h2><p>حقق 4 إجابات صحيحة من 5 لإتقان الدرس. تُعرض نتيجة آخر محاولة لكل اختبار.</p><progress value="${mastered()}" max="4" aria-label="عدد الدروس المتقنة"></progress><p>${mastered()} من 4 دروس متقنة</p>
-  <ul>${lessons.map((item,id)=>`<li class="step"><a class="eyebrow" href="#lesson-${id+1}">${item.title} ←</a><p>${progress.lessons[id] ? `${progress.lessons[id].score} من 5` : 'لم تُكمل الاختبار السريع بعد'}</p></li>`).join('')}</ul></section>
+  app.innerHTML = `<article class="lesson"><h1>تقدّمي</h1><section class="panel"><h2>إتقان الدروس</h2><p>حقق 4 إجابات صحيحة من 5 لإتقان الدرس. تُحتسب المهارة من المحاولة الأولى بأسئلة متبدّلة، بعد إكمال نشاط الدرس.</p><progress value="${mastered()}" max="4" aria-label="عدد الدروس المتقنة"></progress><p>${mastered()} من 4 دروس متقنة</p>
+  <ul>${lessons.map((item,id)=>`<li class="step"><a class="eyebrow" href="#lesson-${id+1}">${item.title} ←</a><p>${progress.lessons[id] ? `${progress.lessons[id].score} من 5` : 'لم تُكمل الاختبار السريع بعد'}</p></li>`).join('')}</ul><p>الإجابات الصحيحة في الأسئلة الموجّهة: ${progress.guidedCorrect ?? 0}</p></section>
   ${progress.final ? resultMarkup(progress.final) : `<section class="panel"><h2>الاختبار الختامي</h2>${buttonLink('final','افتح الاختبار ←')}</section>`}</article>`;
+}
+
+function teacherGuide() {
+  app.innerHTML = `<article class="lesson"><a class="eyebrow" href="#home">مسار التعلّم</a><h1>دليل المعلمة</h1>
+    <section class="panel"><h2>مخرجات الوحدة</h2><ul>${lessons.map(item=>`<li class="step">${item.outcomes[0]}</li>`).join('')}</ul></section>
+    <section class="panel"><h2>مسار مقترح للحصة</h2><ol><li class="step">ابدئي بسؤال الاستكشاف والصورة التعليمية، واتركي للطالبات وقتًا لتوقّع الإجابة.</li><li class="step">نفّذن النشاط الرقمي أو العملي في أزواج، واطلبي تفسير ما تغيّر عند تحريك العناصر.</li><li class="step">افتحي الاختبار بعد إكمال النشاط. تلميح المحاولة الأولى يتيح إعادة التفكير قبل كشف الإجابة.</li><li class="step">استخدمي تقرير التقدم والأسئلة الموجّهة لتحديد مهارة المراجعة أو الانتقال لتحدي إثرائي.</li></ol></section>
+    <section class="panel"><h2>التمايز بين الصفين</h2><p>اختاري الصف من القائمة الرئيسية. للصف الخامس يعرض النشاط العملي خيارين أساسيين، وللصف السادس تظهر قيم إضافية للتوسّع والتحدي.</p></section>
+    <section class="panel"><h2>أخطاء شائعة للملاحظة</h2><ul><li>تصنيف العدد 1 على أنه أولي.</li><li>التوقف عند عامل مركب في شجرة العوامل.</li><li>اختيار أكبر عامل بدلًا من أكبر عامل مشترك، أو الخلط بين العامل والمضاعف.</li><li>اعتبار الصفر أول مضاعف مشترك موجب.</li></ul></section>
+    <div class="actions">${buttonLink('home/path','افتح مسار الدروس ←')}</div></article>`;
 }
 
 const welcome = document.querySelector('#welcome');
@@ -359,7 +450,7 @@ welcomePlay.addEventListener('click', async event=>{
   try {
     await welcomeAudio.play();
   } catch (error) {
-    if (error.name!=='AbortError') welcomeStatus.textContent = 'تعذّر تشغيل الترحيب. حاولي مرة أخرى.';
+    if (error.name!=='AbortError') welcomeStatus.textContent = 'تعذّر تشغيل الترحيب. حاول مرة أخرى.';
   }
 });
 
@@ -376,11 +467,13 @@ function route() {
   window.scrollTo(0,0);
   if (match) lesson(Number(match[1])-1,section);
   else if (page==='final') finalExam();
+  else if (page==='placement') placementTest();
   else if (page==='games') {
     if (/^[1-8]$/.test(section)) playGame(Number(section)-1);
     else gameHub();
   }
   else if (page==='progress') dashboard();
+  else if (page==='teacher') teacherGuide();
   else {
     home();
     if (page === 'welcome') welcome.scrollIntoView({ block: 'center' });
@@ -392,3 +485,4 @@ function route() {
 }
 addEventListener('hashchange',route);
 route();
+if ('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));

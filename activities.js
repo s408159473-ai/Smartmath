@@ -3,7 +3,7 @@ const investigations = [
     title:'مختبر المستطيلات', label:'عدد البلاطات', values:[8,11,12,13],
     instructions:'جرّب أعداداً مختلفة من الصفوف. اكتشف أيّها يرتّب البلاطات دون فائض، ثم فسّر كيف تعرف نوع العدد.',
     handsOn:'قصّ 12 مربعاً ورقياً ورتّبها في مستطيلات باستخدامها كلها. ارسم كل ترتيب، ثم كرّر التجربة بـ13 مربعاً.',
-    question:'عند عدّ المستطيل المدوّر ترتيبًا واحدًا، كم ترتيبًا لكل عدد؟',
+    question:'عند عدّ المستطيل بعد تدويره (مثل 2 × 3 و3 × 2) ترتيبًا واحدًا، كم ترتيبًا لكل عدد؟',
     answer:'للعدد 12 ثلاثة ترتيبات: 1 × 12 و2 × 6 و3 × 4. للعدد 13 ترتيب واحد: 1 × 13.'
   },
   {
@@ -21,11 +21,11 @@ const investigations = [
     answer:'عند التوزيع على 4 يتبقّى دفتران. أكبر عدد ممكن هو 6، فيحصل كل طالب على قلمين و3 دفاتر.'
   },
   {
-    title:'محاكاة انطلاق الحافلات', label:'الفاصل بالدقائق للحافلتين', values:[[3,5],[4,6],[5,7],[6,9]],
+    title:'محاكاة انطلاق الحافلات', label:'الفاصل بالدقائق للحافلتين', values:[[4,6],[3,5],[5,7],[6,9]],
     instructions:'قدّم الساعة دقيقة في كل خطوة. لاحظ متى تنطلق كل حافلة، وابحث عن أول دقيقة تنطلقان فيها معاً بعد البداية.',
     handsOn:'ارسم خط أعداد من 0 إلى 24. لوّن مضاعفات 4 بالأزرق ومضاعفات 6 بالبرتقالي، وضع دائرة حول أول نقطة مشتركة بعد الصفر.',
-    question:'إذا انطلقت الحافلتان معًا في الدقيقة 0، فمتى تنطلقان معاً للمرة الأولى بعد ذلك؟',
-    answer:'في الدقيقة 12. تأتي بعد ثلاث فترات من 4 دقائق، وفترتين من 6 دقائق.'
+    question:'إذا انطلقت الحافلتان معًا عند الدقيقة صفر، فمتى تلتقيان أول مرة؟',
+    answers:{'3,5':'بعد 15 دقيقة.','4,6':'بعد 12 دقيقة.','5,7':'بعد 35 دقيقة.','6,9':'بعد 18 دقيقة.'}
   }
 ];
 
@@ -37,26 +37,32 @@ function factorsTree(n) {
 }
 
 function mountInvestigation(id, target) {
+  function countNoun(n, forms) {
+    if (n===1) return forms.one;
+    if (n===2) return forms.two;
+    if (n>=3 && n<=10) return n + ' ' + forms.plural;
+    return n + ' ' + forms.accusative;
+  }
   const item = investigations[id];
   const levelValues = studentGrade === '5' ? item.values.slice(0, 2) : item.values;
   target.innerHTML = `<h2>${item.title}</h2><p>${item.instructions}</p>
     <div class="actions"><label>${item.label} <select class="activity-select">${levelValues.map((value,index)=>`<option value="${index}">${Array.isArray(value) ? value.join(' و') : value}</option>`).join('')}</select></label></div>
     <div class="experiment demo"></div>
     <aside class="activity-hands"><h3>نشاط عملي في الصف أو المنزل</h3><p>${item.handsOn}</p><p><strong>${item.question}</strong></p>
-    <details><summary>قارن إجابتك</summary><p>${item.answer}</p></details></aside>`;
+    <details><summary>قارن إجابتك</summary><p class="investigation-answer">${id===3 ? item.answers['4,6'] : item.answer}</p></details></aside>`;
   const select = target.querySelector('select');
   const experiment = target.querySelector('.experiment');
   function start() {
     const value = levelValues[select.value];
     if (id===0) {
-      experiment.innerHTML = `<label>عدد الصفوف <select class="activity-select">${Array.from({length:value},(_,i)=>`<option>${i+1}</option>`).join('')}</select></label><div class="chips experiment-tiles"></div><p class="feedback" role="status"></p>`;
+      experiment.innerHTML = `<p>لئلا نعدّ المستطيل بعد تدويره ترتيبًا جديدًا، جرّب صفوفًا لا يزيد عددها على أعمدته.</p><label>عدد الصفوف <select class="activity-select">${Array.from({length:Math.floor(Math.sqrt(value))},(_,i)=>`<option>${i+1}</option>`).join('')}</select></label><div class="chips experiment-tiles"></div><p class="feedback" role="status"></p>`;
       const rows = experiment.querySelector('select');
       function arrange() {
         const r = Number(rows.value);
         const cols = Math.floor(value/r);
         const remainder = value%r;
         experiment.querySelector('.experiment-tiles').innerHTML = tiles(r,cols) + (remainder ? tiles(1,remainder,'terracotta') : '');
-        experiment.querySelector('.feedback').textContent = remainder ? `يتبقّى ${remainder} من البلاطات. جرّب عدداً آخر من الصفوف.` : `وجدت ترتيبًا متكاملًا: ${r} صفوف، في كل صف ${cols} بلاطات.`;
+        experiment.querySelector('.feedback').textContent = remainder ? `يتبقّى ${countNoun(remainder,{one:'بلاطة واحدة',two:'بلاطتان',plural:'بلاطات',accusative:'بلاطةً'})}. جرّب عددًا آخر من الصفوف.` : `وجدت ترتيبًا متكاملًا: ${countNoun(r,{one:'صف واحد',two:'صفّان',plural:'صفوف',accusative:'صفًّا'})}، في كل صف ${countNoun(cols,{one:'بلاطة واحدة',two:'بلاطتان',plural:'بلاطات',accusative:'بلاطةً'})}.`;
       }
       rows.onchange = arrange;
       arrange();
@@ -83,7 +89,7 @@ function mountInvestigation(id, target) {
       function distribute() {
         const n = Number(count.value);
         const [pens, books] = value;
-        experiment.querySelector('.experiment-tiles').innerHTML = Array.from({length:n},(_,i)=>`<span class="chip">الطالب ${i+1} · ${Math.floor(pens/n)} قلم، ${Math.floor(books/n)} دفتر</span>`).join('');
+        experiment.querySelector('.experiment-tiles').innerHTML = Array.from({length:n},(_,i)=>`<span class="chip">الطالبة ${i+1} · ${countNoun(Math.floor(pens/n),{one:'قلم واحد',two:'قلمان',plural:'أقلام',accusative:'قلمًا'})}، ${countNoun(Math.floor(books/n),{one:'دفتر واحد',two:'دفتران',plural:'دفاتر',accusative:'دفترًا'})}</span>`).join('');
         experiment.querySelector('.feedback').textContent = pens%n || books%n ? `المتبقّي: ${pens%n} من الأقلام و${books%n} من الدفاتر.` : 'توزيع متساوٍ دون فائض. هل يمكنك التوزيع على عدد أكبر؟';
       }
       count.onchange = distribute;
@@ -91,7 +97,7 @@ function mountInvestigation(id, target) {
     } else {
       let minute = 0;
       let firstMeeting = 0;
-      experiment.innerHTML = '<p class="feedback" role="status"></p><div class="actions"><button class="btn" type="button">قدّم دقيقة</button><button class="btn ghost" type="button">أعد الساعة للصفر</button></div>';
+      experiment.innerHTML = '<p class="feedback" role="status"></p><label>ما أول دقيقة مشتركة؟ <input class="game-answer" inputmode="numeric" aria-label="اكتب أول دقيقة مشتركة"></label><button class="btn ghost" type="button" id="check-meeting">تحقّق من إجابتك</button><div class="actions"><button class="btn" type="button">قدّم دقيقة</button><button class="btn ghost" type="button">أعد الساعة للصفر</button></div>';
       function show() {
         const [a,b] = value;
         const departures = [minute%a===0,minute%b===0];
@@ -99,12 +105,13 @@ function mountInvestigation(id, target) {
         const message = departures.every(Boolean) ? 'تنطلق الحافلتان معًا.' : departures[0] ? 'تنطلق الحافلة الأولى.' : departures[1] ? 'تنطلق الحافلة الثانية.' : 'لا تنطلق أي حافلة.';
         experiment.querySelector('.feedback').textContent = `الدقيقة ${minute}. ${message}` + (firstMeeting ? ` أول انطلاق مشترك بعد البداية في الدقيقة ${firstMeeting}.` : '');
       }
-      const [advance,reset] = experiment.querySelectorAll('button');
+      const [check,advance,reset] = experiment.querySelectorAll('button');
+      check.onclick = ()=>{ const input=experiment.querySelector('input'); const meeting=[...Array(241).keys()].find(n=>n>0&&n%value[0]===0&&n%value[1]===0); experiment.querySelector('.feedback').textContent=Number(input.value)===meeting ? 'إجابة صحيحة! أول لقاء بعد البداية في الدقيقة '+meeting+'.' : 'ليس بعد. قارني مضاعفات العددين، ثم حاولي ثانية.'; };
       advance.onclick = ()=>{ minute++; show(); };
       reset.onclick = ()=>{ minute = firstMeeting = 0; show(); };
       show();
     }
   }
-  select.onchange = start;
+  select.onchange = () => { start(); if(id===3) { const key=levelValues[select.value].join(','); const answer=target.querySelector('.investigation-answer'); if(answer) answer.textContent=item.answers[key]; } };
   start();
 }

@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap');
+@font-face{font-family:Tajawal;src:url('fonts/tajawal-regular.ttf') format('truetype');font-style:normal;font-weight:400 500;font-display:swap}
+@font-face{font-family:Tajawal;src:url('fonts/tajawal-bold.ttf') format('truetype');font-style:normal;font-weight:700 900;font-display:swap}
 :root{--paper:#f8f4eb;--cream:#fffdf7;--ink:#252e25;--muted:#595b50;--green:#284b3d;--sage:#dceade;--rust:#93452e;--line:#ded8c9;--gold:#f8e4ae}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:500 17px/1.65 Tajawal,Arial,sans-serif}
