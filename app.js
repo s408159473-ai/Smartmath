@@ -2,6 +2,7 @@ const app = document.querySelector('#app');
 const storageKey = 'number-lab-v1';
 let progress = { lessons: {}, final: null, guidedCorrect: 0 };
 let studentGrade = localStorage.getItem('number-lab-grade') || '5';
+let studentName = localStorage.getItem('number-lab-student-name') || '';
 let guideStep = 0;
 const correctAnswerAudio = new Audio('audio/correct-answer.mp3');
 correctAnswerAudio.preload = 'auto';
@@ -13,6 +14,10 @@ try {
 } catch {}
 function save() {
   try { localStorage.setItem(storageKey, JSON.stringify(progress)); } catch {}
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 }
 
 function playIncorrectSound() {
@@ -60,6 +65,8 @@ function home() {
       <span class="eyebrow">وحدة الرياضيات · الصف الخامس والسادس</span>
       <h1>مختبر الأعداد<br>البصري</h1>
       <label class="grade-picker">أنا طالبة في الصف <select id="grade-picker" aria-label="اختاري صفك"><option value="5" ${studentGrade==='5'?'selected':''}>الخامس</option><option value="6" ${studentGrade==='6'?'selected':''}>السادس</option></select></label>
+      <label class="student-name-field">اسم الطالبة<input id="student-name" type="text" maxlength="60" autocomplete="name" placeholder="اكتبي اسمك قبل البدء" value="${escapeHTML(studentName)}" aria-describedby="student-name-status"></label>
+      <p id="student-name-status" class="student-name-status" aria-live="polite">${studentName ? `أهلًا ${escapeHTML(studentName)}! سيظهر اسمك على شهادة الإنجاز.` : 'اكتبي اسمك قبل بدء رحلة التعلّم.'}</p>
       <dl class="hero-credits">
         <div><dt>تصميم</dt><dd>أ. سندس محمد أبولبن</dd></div>
         <div><dt>إشراف</dt><dd>أ.د. مجدي سعيد عقل</dd></div>
@@ -67,7 +74,6 @@ function home() {
       <p>رتّب البلاطات، وابنِ شجرة العوامل، واتبع القفزات على خط الأعداد. اكتشف نظرية الأعداد عبر أربعة دروس تفاعلية.</p>
       <div class="actions">${next < 0 ? buttonLink('final', 'انتقل إلى الاختبار الختامي ←') : Object.keys(progress.lessons).length ? lessonLink(next, 'تابع التعلّم ←') : buttonLink('home/goal', 'تعرّف إلى هدف الموقع ↓')}${buttonLink('progress','عرض تقدّمي', true)}</div>
     </div><div class="art" aria-label="معلمة رياضيات وبطاقات تمثّل الأعداد" role="group">
-      <figure class="teacher-portrait"><img src="images/math-teacher.jpg" alt="معلمة رياضيات واقفة تشرح أمام السبورة" fetchpriority="high"></figure>
       <div class="sheet"><b>7</b>${tiles(1,7)}<bdi class="label">1 × 7</bdi></div>
       <div class="sheet alt"><b>6</b>${tiles(2,3)}<bdi class="label">2 × 3</bdi></div>
     </div></section>
@@ -90,6 +96,11 @@ function home() {
     <section class="final-banner"><div><h3>للمعلمة</h3><p class="subtle">مخرجات التعلم، مسار الحصة، وأخطاء شائعة للملاحظة.</p></div>${buttonLink('teacher','افتح دليل المعلمة ←',true)}</section>`;
   app.querySelector('.hero-credits').after(welcome);
   app.querySelector('#grade-picker').onchange = event => { studentGrade = event.target.value; localStorage.setItem('number-lab-grade', studentGrade); };
+  app.querySelector('#student-name').oninput = event => {
+    studentName = event.target.value.trim();
+    localStorage.setItem('number-lab-student-name', studentName);
+    app.querySelector('#student-name-status').textContent = studentName ? `أهلًا ${studentName}! سيظهر اسمك على شهادة الإنجاز.` : 'اكتبي اسمك قبل بدء رحلة التعلّم.';
+  };
 }
 
 function lesson(id, section) {
@@ -474,13 +485,29 @@ function finalExam() {
     save();
     form.hidden = true;
     const result = document.querySelector('#result');
-    result.innerHTML = resultMarkup(progress.final) + `<div class="actions"><button class="btn ghost" id="retry-final">أعد الاختبار</button>${buttonLink('progress','عرض تقدّمي',true)}</div>`;
+    result.innerHTML = resultMarkup(progress.final) + `<div class="actions certificate-actions"><button class="btn ghost" id="retry-final">أعد الاختبار</button>${buttonLink('certificate','شاهدي شهادة الإنجاز ←')}${buttonLink('progress','عرض تقدّمي',true)}</div>`;
     decorateStudentSections();
     if(score) result.querySelector('.panel p').textContent+=' '+celebrateCorrect(result.querySelector('.panel'), !incorrect.length);
     if(incorrect.length) playIncorrectSound();
     result.querySelector('#retry-final').onclick = ()=>{ finalExam(); app.querySelector('input').focus(); };
     result.querySelector('h2').focus();
   };
+}
+
+function certificate() {
+  if (!progress.final) {
+    app.innerHTML = `<article class="lesson"><h1>شهادة الإنجاز</h1><section class="panel"><p>أكملي الاختبار الختامي أولًا لإصدار شهادتك.</p><div class="actions">${buttonLink('final','ابدئي الاختبار الختامي ←')}</div></section></article>`;
+    return;
+  }
+  const score = progress.final.score;
+  const level = score >= 9 ? 'متألقة في نظرية الأعداد' : score >= 7 ? 'متمكّنة' : score >= 5 ? 'متقدمة في التعلّم' : 'مثابرة في بداية الطريق';
+  const date = new Intl.DateTimeFormat('ar', { year:'numeric', month:'long', day:'numeric' }).format(new Date());
+  app.innerHTML = `<article class="lesson certificate-page"><section class="certificate panel" aria-labelledby="certificate-title">
+    <div class="certificate-copy"><p class="certificate-brand">مختبر الأعداد البصري · شهادة إنجاز</p><h1 id="certificate-title">شهادة إنجاز</h1><p>تُمنح للطالبة</p><strong class="certificate-name">${escapeHTML(studentName)}</strong><p>لإكمالها وحدة نظرية الأعداد وإظهارها فهمًا للأعداد الأولية والعوامل والمضاعفات.</p><div class="certificate-level"><span>المستوى المحقّق</span><strong>${level}</strong></div><p class="certificate-score">النتيجة: <b>${score} من 10</b></p><p class="certificate-date">التاريخ: ${date}</p></div>
+    <figure class="certificate-teacher"><img src="images/math-teacher.jpg" alt="معلمة الرياضيات واقفة أمام السبورة"><figcaption>معلمة الرياضيات</figcaption></figure>
+    <div class="actions certificate-actions"><button id="print-certificate" class="btn" type="button">اطبعي الشهادة</button>${buttonLink('progress','عرض التقدّم',true)}${buttonLink('home','العودة للرئيسية',true)}</div>
+  </section></article>`;
+  app.querySelector('#print-certificate').onclick = () => window.print();
 }
 
 function resultMarkup(result) {
@@ -494,7 +521,7 @@ function resultMarkup(result) {
 function dashboard() {
   app.innerHTML = `<article class="lesson"><h1>تقدّمي</h1><section class="panel"><h2>إتقان الدروس</h2><p>حقق 4 إجابات صحيحة من 5 لإتقان الدرس. تُحتسب المهارة من المحاولة الأولى بأسئلة متبدّلة، بعد إكمال نشاط الدرس.</p><progress value="${mastered()}" max="4" aria-label="عدد الدروس المتقنة"></progress><p>${mastered()} من 4 دروس متقنة</p>
   <ul>${lessons.map((item,id)=>`<li class="step"><a class="eyebrow" href="#lesson-${id+1}">${item.title} ←</a><p>${progress.lessons[id] ? `${progress.lessons[id].score} من 5` : 'لم تُكمل الاختبار السريع بعد'}</p></li>`).join('')}</ul><p>الإجابات الصحيحة في الأسئلة الموجّهة: ${progress.guidedCorrect ?? 0}</p></section>
-  ${progress.final ? resultMarkup(progress.final) : `<section class="panel"><h2>الاختبار الختامي</h2>${buttonLink('final','افتح الاختبار ←')}</section>`}</article>`;
+  ${progress.final ? resultMarkup(progress.final) + `<div class="actions">${buttonLink('certificate','شاهدي شهادة الإنجاز ←')}</div>` : `<section class="panel"><h2>الاختبار الختامي</h2>${buttonLink('final','افتح الاختبار ←')}</section>`}</article>`;
 }
 
 function teacherGuide() {
@@ -508,6 +535,7 @@ function teacherGuide() {
 
 function decorateStudentSections() {
   app.querySelectorAll('.panel').forEach(panel => {
+    if (panel.classList.contains('certificate')) return;
     if (panel.querySelector(':scope > .student-section-image')) return;
     const image = document.createElement('img');
     image.className = 'student-section-image';
@@ -544,6 +572,10 @@ welcomePlay.addEventListener('click', async event=>{
 
 function route() {
   const [page,section] = (location.hash.slice(1) || 'home').split('/');
+  if (!['home','welcome'].includes(page) && !studentName.trim()) {
+    location.hash = '#home';
+    return;
+  }
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   welcome.hidden = page !== 'home' && page !== 'welcome';
   if (welcome.hidden) welcomeAudio.pause();
@@ -554,6 +586,7 @@ function route() {
   });
   window.scrollTo(0,0);
   if (match) lesson(Number(match[1])-1,section);
+  else if (page==='certificate') certificate();
   else if (page==='final') finalExam();
   else if (page==='placement') placementTest();
   else if (page==='games') {

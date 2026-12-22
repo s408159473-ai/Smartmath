@@ -1,4 +1,4 @@
-const CACHE = 'smartmath-offline-v13';
+const CACHE = 'smartmath-offline-v15';
 const FILES = [
   './', './index.html', './style.css', './lessons.js', './games.js', './activities.js', './app.js',
   './fonts/tajawal-regular.ttf', './fonts/tajawal-bold.ttf',

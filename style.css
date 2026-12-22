@@ -217,11 +217,13 @@ nav a:hover,nav a[aria-current]{border-color:#b8d1cd;box-shadow:0 3px 0 #9dbcb6;
 .choice:active,.chip:active{transform:translateY(2px);box-shadow:0 1px 0 #397b8022}
 .basket{border:2px dashed #6c9e98;box-shadow:inset 0 2px 5px #397b8010}
 @media(prefers-reduced-motion:reduce){.btn,nav a,.choice,.chip,.activity-select,.game-answer{transition:none}}
-.art{display:grid;grid-template-columns:1.9fr .7fr .7fr;gap:10px;padding:20px}
-.art .sheet{width:100%;min-height:190px;padding:12px 6px;font-size:clamp(18px,2vw,24px)}
+.hero{position:relative;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0 auto 0 0;z-index:0;width:46%;pointer-events:none;background-image:linear-gradient(rgba(233,245,240,.06),rgba(233,245,240,.06)),url("images/math-teacher.jpg");background-position:center,left center;background-size:100% 100%,auto 100%;background-repeat:no-repeat,no-repeat}
+.hero-copy,.art{position:relative;z-index:1}
+.art{display:block;padding:20px;background-color:rgba(217,238,238,.07);background-image:linear-gradient(#537b7c18 1px,transparent 1px),linear-gradient(90deg,#537b7c18 1px,transparent 1px);background-size:21px 21px}
+.art .sheet{position:absolute;right:5%;top:12%;width:28%;min-height:155px;padding:12px 6px;font-size:clamp(18px,2vw,24px);background:rgba(255,251,239,.86);backdrop-filter:blur(1px)}
+.art .sheet.alt{right:9%;top:auto;bottom:10%}
 .art .sheet .tiles{--tile:clamp(8px,1.4vw,14px)}
-.teacher-portrait{width:100%;height:auto;aspect-ratio:3/4;max-height:390px;min-height:0;align-self:center;margin:0;overflow:hidden;display:grid;place-items:center;background:#e9e1d2;border:5px solid #fffaf0;border-radius:17px;box-shadow:0 7px 0 #397b8030,0 12px 22px #29424d28;transform:rotate(1deg)}
-.teacher-portrait img{display:block;width:100%;height:100%;object-fit:contain;object-position:center center}
 .student-story{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(180px,.9fr);align-items:center;gap:18px;margin:23px 0 0;padding:12px;background:rgba(255,253,247,.88);border:2px solid #91b8b3;border-radius:16px;box-shadow:0 4px 0 #397b801c,0 9px 20px #29424d0a}
 .student-story img{display:block;width:100%;height:190px;object-fit:cover;object-position:center 52%;border:2px solid #e4d7b9;border-radius:11px}
 .student-story figcaption{display:grid;gap:8px;padding:8px}
@@ -229,4 +231,22 @@ nav a:hover,nav a[aria-current]{border-color:#b8d1cd;box-shadow:0 3px 0 #9dbcb6;
 .student-story span{color:var(--muted)}
 .student-section-image{display:block;width:88px;height:56px;object-fit:cover;object-position:center 50%;margin:14px auto 0 0;border:2px solid #fff;border-radius:9px;box-shadow:0 3px 0 #397b8030,0 5px 11px #29424d18}
 .guide-recording{display:block;width:min(100%,420px);height:42px;margin:12px 0 0 auto}
-@media(max-width:600px){.art{min-height:240px;grid-template-columns:1.5fr .7fr .7fr;gap:6px;padding:12px}.art .sheet{min-height:160px;padding-inline:3px}.art .sheet .tiles{--tile:clamp(7px,2.4vw,11px)}.teacher-portrait{min-height:0;border-width:3px}.student-story{grid-template-columns:1fr;gap:8px}.student-story img{height:190px}.student-story figcaption{padding:5px 3px}.student-section-image{width:74px;height:47px}}
+@media(max-width:600px){.hero::before{inset:auto 0 0;width:100%;height:240px;background-position:center,left center;background-size:100% 100%,auto 100%}.art{min-height:240px;padding:12px;background-color:rgba(217,238,238,.05)}.art .sheet{right:5%;top:8%;width:29%;min-height:125px;padding:8px 3px}.art .sheet.alt{right:10%;top:auto;bottom:8%}.art .sheet .tiles{--tile:clamp(7px,2.4vw,11px)}.student-story{grid-template-columns:1fr;gap:8px}.student-story img{height:190px}.student-story figcaption{padding:5px 3px}.student-section-image{width:74px;height:47px}}
+.student-name-field{display:grid;gap:5px;width:min(100%,350px);margin-top:13px;color:var(--green);font-weight:900}
+.student-name-field input{width:100%;min-height:46px;padding:9px 13px;border:2px solid #91b8b3;border-radius:11px;background:linear-gradient(145deg,#fffef9,#e8f2ee);box-shadow:0 4px 0 #397b8022,inset 0 1px 0 #fff;font:inherit;color:var(--ink)}
+.student-name-field input::placeholder{color:#748b8d;font-weight:500}
+.student-name-status{font-size:14px;color:var(--muted)}
+.certificate{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,245px);gap:22px;align-items:center;margin-top:30px;padding:clamp(22px,5vw,52px);border:6px double #bd9850;border-radius:22px;background:linear-gradient(145deg,rgba(255,253,247,.98),rgba(242,247,238,.98));box-shadow:0 9px 0 #bd985033,0 18px 40px #29424d14}
+.certificate-copy{text-align:center}
+.certificate-brand{color:var(--green);font-weight:900;letter-spacing:.04em}
+.certificate-copy h1{margin:8px 0 16px;color:#806327;font-size:clamp(38px,6vw,58px)}
+.certificate-name{display:block;margin:8px 0 12px;color:var(--green);font-size:clamp(27px,4vw,40px);font-weight:900}
+.certificate-level{display:grid;gap:3px;width:max-content;max-width:100%;margin:17px auto;padding:10px 18px;border:2px solid #91b8b3;border-radius:14px;background:var(--sage);color:var(--green)}
+.certificate-level strong{font-size:22px}
+.certificate-score{font-size:20px}.certificate-date{margin-top:10px;color:var(--muted);font-size:14px}
+.certificate-teacher{margin:0;justify-self:center;width:min(100%,245px);aspect-ratio:3/4;overflow:hidden;border:5px solid #fffaf0;border-radius:16px;background:#e9e1d2;box-shadow:0 6px 0 #397b8030,0 10px 20px #29424d18}
+.certificate-teacher img{display:block;width:100%;height:calc(100% - 32px);object-fit:contain}
+.certificate-teacher figcaption{text-align:center;color:var(--green);font-weight:900;font-size:14px}
+.certificate-actions{grid-column:1/-1;justify-content:center}
+@media(max-width:600px){.certificate{grid-template-columns:1fr;gap:15px}.certificate-teacher{grid-row:2;width:min(58%,220px)}.certificate-actions{grid-row:3}}
+@media print{header,.hero-welcome,footer,.certificate-actions{display:none!important}body,main{margin:0!important;padding:0!important;background:#fff!important}body::before{display:none!important}.wrap,.certificate-page{width:100%!important;max-width:none!important}.certificate{min-height:95vh;margin:0!important;border:6px double #bd9850!important;box-shadow:none!important;break-inside:avoid}}
