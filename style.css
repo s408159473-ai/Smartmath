@@ -3,7 +3,7 @@
 :root{--paper:#f1f8f7;--cream:#fffefa;--ink:#29424d;--muted:#596f78;--green:#397b80;--sage:#dcefeb;--rust:#d47c69;--line:#cddfdf;--gold:#f4e2a6}
 *{box-sizing:border-box}
 body{position:relative;isolation:isolate;margin:0;background:var(--paper);color:var(--ink);font:500 17px/1.65 Tajawal,Arial,sans-serif}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(241,248,247,.48),rgba(241,248,247,.48)),url("images/educational-website-background.jpg") center top/100% auto no-repeat}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(241,248,247,.25),rgba(241,248,247,.25)),url("images/educational-website-background.jpg") center top/100% auto no-repeat}
 a{color:inherit;text-decoration:none}
 button{font:inherit;cursor:pointer;color:inherit}
 a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--rust);outline-offset:4px}
@@ -194,3 +194,26 @@ button:disabled{opacity:.55;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* صناديق تنبيه بارزة وأزرار بعمق بصري */
+.tip{position:relative;overflow:hidden;background:linear-gradient(135deg,#fff9e7,#fff2d1);border:2px solid #c99735;border-inline-start:9px solid #bd8124;border-radius:17px;box-shadow:0 5px 0 #b9822733,0 12px 24px #795b2012}
+.tip h3{display:flex;align-items:center;gap:9px;color:#76501b;margin-bottom:8px}
+.tip h3::before{content:"!";display:grid;place-items:center;width:31px;height:31px;flex:0 0 31px;border-radius:50%;background:linear-gradient(145deg,#f4d978,#e8ae43);border:2px solid #bd8124;color:#65430f;font:bold 21px Arial;box-shadow:0 3px 0 #a66a1b55}
+.btn{position:relative;top:0;border:1px solid #28666a;border-radius:12px;background:linear-gradient(145deg,#55a5a2,#34777b 70%);box-shadow:0 5px 0 #285c60,0 8px 14px #29424d22,inset 0 1px 0 #ffffff55;transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
+.btn:hover{top:-2px;filter:brightness(1.07);box-shadow:0 7px 0 #285c60,0 11px 17px #29424d25,inset 0 1px 0 #ffffff66}
+.btn:active{top:4px;transform:none;box-shadow:0 1px 0 #285c60,0 3px 6px #29424d20}
+.btn.ghost{background:linear-gradient(145deg,#fffef9,#e8f2ee);color:#326e70;border-color:#78a9a1;box-shadow:0 5px 0 #7eaaa0,0 8px 14px #29424d18,inset 0 1px 0 #fff}
+.btn.ghost:hover{box-shadow:0 7px 0 #7eaaa0,0 11px 17px #29424d20,inset 0 1px 0 #fff}
+.btn.ghost:active{box-shadow:0 1px 0 #7eaaa0,0 3px 6px #29424d18}
+.hero-welcome .btn{background:linear-gradient(145deg,#e99a82,#c96d61 72%);border-color:#a95049;box-shadow:0 5px 0 #9f4c48,0 8px 14px #29424d20,inset 0 1px 0 #ffffff55}
+.hero-welcome .btn:hover{box-shadow:0 7px 0 #9f4c48,0 11px 17px #29424d23,inset 0 1px 0 #ffffff66}
+.hero-welcome .btn:active{box-shadow:0 1px 0 #9f4c48,0 3px 6px #29424d20}
+nav a{border:1px solid transparent;box-shadow:0 3px 0 transparent;transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease}
+nav a:hover,nav a[aria-current]{border-color:#b8d1cd;box-shadow:0 3px 0 #9dbcb6;transform:translateY(-1px)}
+.panel,.card,.demo,.guide-card,.media-card,.final-banner{border-width:2px;box-shadow:0 4px 0 #397b801c,0 9px 20px #29424d0a,inset 0 1px 0 #fff}
+.intro,.goal,.media-library{border-color:#8ebcb5}
+.choice,.chip,.activity-select,.game-answer{border:2px solid #91b8b3;box-shadow:0 3px 0 #397b8022,inset 0 1px 0 #fff;transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease}
+.choice:hover,.chip:hover,.activity-select:hover,.game-answer:focus-visible{border-color:#397b80;box-shadow:0 5px 0 #397b8026,0 7px 13px #29424d12,inset 0 1px 0 #fff}
+.choice:active,.chip:active{transform:translateY(2px);box-shadow:0 1px 0 #397b8022}
+.basket{border:2px dashed #6c9e98;box-shadow:inset 0 2px 5px #397b8010}
+@media(prefers-reduced-motion:reduce){.btn,nav a,.choice,.chip,.activity-select,.game-answer{transition:none}}
