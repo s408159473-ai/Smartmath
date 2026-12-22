@@ -1,8 +1,8 @@
-const CACHE = 'smartmath-offline-v9';
+const CACHE = 'smartmath-offline-v10';
 const FILES = [
   './', './index.html', './style.css', './lessons.js', './games.js', './activities.js', './app.js',
   './fonts/tajawal-regular.ttf', './fonts/tajawal-bold.ttf',
-  './images/primes.png', './images/factor-tree.png', './images/common-factors.png', './images/common-multiples.png', './images/educational-website-background.jpg',
+  './images/primes.png', './images/factor-tree.png', './images/common-factors.png', './images/common-multiples.png', './images/educational-website-background.jpg', './images/math-teacher.jpg', './images/study-partners.jpg',
   './audio/welcome-recording.mp3', './media/prime-composite-lesson.mp3',
   './media/prime-composite-challenge.mp4', './media/prime-composite-challenge.jpg',
   './media/prime-composite-infographic.mp4', './media/prime-composite-infographic.jpg',

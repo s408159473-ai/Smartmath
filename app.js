@@ -47,9 +47,10 @@ function home() {
       </dl>
       <p>رتّب البلاطات، وابنِ شجرة العوامل، واتبع القفزات على خط الأعداد. اكتشف نظرية الأعداد عبر أربعة دروس تفاعلية.</p>
       <div class="actions">${next < 0 ? buttonLink('final', 'انتقل إلى الاختبار الختامي ←') : Object.keys(progress.lessons).length ? lessonLink(next, 'تابع التعلّم ←') : buttonLink('home/goal', 'تعرّف إلى هدف الموقع ↓')}${buttonLink('progress','عرض تقدّمي', true)}</div>
-    </div><div class="art" aria-label="ترتيبان للبلاطات" role="group">
+    </div><div class="art" aria-label="معلمة رياضيات وبطاقات تمثّل الأعداد" role="group">
       <div class="sheet"><b>7</b>${tiles(1,7)}<bdi class="label">1 × 7</bdi></div>
       <div class="sheet alt"><b>6</b>${tiles(2,3)}<bdi class="label">2 × 3</bdi></div>
+      <figure class="teacher-portrait"><img src="images/math-teacher.jpg" alt="معلمة رياضيات تشرح أمام السبورة" fetchpriority="high"></figure>
     </div></section>
     <section class="panel goal" id="goal" aria-labelledby="goal-title">
       <h2 id="goal-title" tabindex="-1">ما هدف الموقع؟</h2>
@@ -59,6 +60,7 @@ function home() {
         <li><strong>وحدة قابلة للتوسّع</strong><p>تبدأ الرحلة بوحدة نظرية الأعداد في أربعة دروس مترابطة، ويمكن إضافة وحدات لاحقًا مثل الهندسة والمساحات أو أولويات العمليات.</p></li>
         <li><strong>للطالب والمعلّم</strong><p>يستخدم الطالب الموقع للفهم والمراجعة حسب وتيرته، ويمكن للمعلّم توظيفه داخل الحصة أو كنشاط إثرائي في المنزل.</p></li>
       </ul>
+      <figure class="student-story"><img src="images/study-partners.jpg" alt="طالب وطالبة يتعاونان في حل مسائل الرياضيات" loading="lazy"><figcaption><strong>التعلّم أجمل معًا</strong><span>ناقشي الفكرة، جرّبي الحل، واكتشفي نمط الأعداد مع زميلك.</span></figcaption></figure>
       <div class="actions">${buttonLink('home/path','انتقل إلى مسار الدروس ←')}</div>
     </section>
     <section id="path" aria-labelledby="path-title"><div class="headline"><div><h2 id="path-title" tabindex="-1">مسار التعلّم</h2><p>أربعة دروس في نظرية الأعداد</p></div><strong>${mastered()} من 4 دروس متقنة</strong></div>
