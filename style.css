@@ -220,8 +220,8 @@ nav a:hover,nav a[aria-current]{border-color:#b8d1cd;box-shadow:0 3px 0 #9dbcb6;
 .art{display:grid;grid-template-columns:1.9fr .7fr .7fr;gap:10px;padding:20px}
 .art .sheet{width:100%;min-height:190px;padding:12px 6px;font-size:clamp(18px,2vw,24px)}
 .art .sheet .tiles{--tile:clamp(8px,1.4vw,14px)}
-.teacher-portrait{height:min(390px,100%);min-height:285px;margin:0;overflow:hidden;display:grid;place-items:center;background:#e9e1d2;border:5px solid #fffaf0;border-radius:17px;box-shadow:0 7px 0 #397b8030,0 12px 22px #29424d28;transform:rotate(1deg)}
-.teacher-portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:center center}
+.teacher-portrait{width:100%;height:auto;aspect-ratio:3/4;max-height:390px;min-height:0;align-self:center;margin:0;overflow:hidden;display:grid;place-items:center;background:#e9e1d2;border:5px solid #fffaf0;border-radius:17px;box-shadow:0 7px 0 #397b8030,0 12px 22px #29424d28;transform:rotate(1deg)}
+.teacher-portrait img{display:block;width:100%;height:100%;object-fit:contain;object-position:center center}
 .student-story{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(180px,.9fr);align-items:center;gap:18px;margin:23px 0 0;padding:12px;background:rgba(255,253,247,.88);border:2px solid #91b8b3;border-radius:16px;box-shadow:0 4px 0 #397b801c,0 9px 20px #29424d0a}
 .student-story img{display:block;width:100%;height:190px;object-fit:cover;object-position:center 52%;border:2px solid #e4d7b9;border-radius:11px}
 .student-story figcaption{display:grid;gap:8px;padding:8px}
@@ -229,4 +229,4 @@ nav a:hover,nav a[aria-current]{border-color:#b8d1cd;box-shadow:0 3px 0 #9dbcb6;
 .student-story span{color:var(--muted)}
 .student-section-image{display:block;width:88px;height:56px;object-fit:cover;object-position:center 50%;margin:14px auto 0 0;border:2px solid #fff;border-radius:9px;box-shadow:0 3px 0 #397b8030,0 5px 11px #29424d18}
 .guide-recording{display:block;width:min(100%,420px);height:42px;margin:12px 0 0 auto}
-@media(max-width:600px){.art{min-height:240px;grid-template-columns:1.3fr .78fr .78fr;gap:6px;padding:12px}.art .sheet{min-height:160px;padding-inline:3px}.art .sheet .tiles{--tile:clamp(7px,2.4vw,11px)}.teacher-portrait{min-height:205px;border-width:3px}.teacher-portrait img{object-fit:contain}.student-story{grid-template-columns:1fr;gap:8px}.student-story img{height:190px}.student-story figcaption{padding:5px 3px}.student-section-image{width:74px;height:47px}}
+@media(max-width:600px){.art{min-height:240px;grid-template-columns:1.5fr .7fr .7fr;gap:6px;padding:12px}.art .sheet{min-height:160px;padding-inline:3px}.art .sheet .tiles{--tile:clamp(7px,2.4vw,11px)}.teacher-portrait{min-height:0;border-width:3px}.student-story{grid-template-columns:1fr;gap:8px}.student-story img{height:190px}.student-story figcaption{padding:5px 3px}.student-section-image{width:74px;height:47px}}
