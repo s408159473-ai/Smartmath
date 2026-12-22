@@ -80,6 +80,7 @@ function playGame(id) {
       save();
       feedback.textContent = game.reason + ' ' + celebrateCorrect(form);
     } else {
+      playIncorrectSound();
       feedback.textContent = isProduct && product()>game.product ? 'تجاوزت 60. تراجع عن آخر مفتاح وحاول من جديد.' :
         'جرّب مرة أخرى. راجع التلميح واختبر إجابتك.';
       misses++;

@@ -3,6 +3,10 @@ const storageKey = 'number-lab-v1';
 let progress = { lessons: {}, final: null, guidedCorrect: 0 };
 let studentGrade = localStorage.getItem('number-lab-grade') || '5';
 let guideStep = 0;
+const correctAnswerAudio = new Audio('audio/correct-answer.mp3');
+correctAnswerAudio.preload = 'auto';
+const incorrectAnswerAudio = new Audio('audio/incorrect-answer.mp3');
+incorrectAnswerAudio.preload = 'auto';
 try {
   const saved = localStorage.getItem(storageKey);
   if (saved) progress = JSON.parse(saved);
@@ -11,9 +15,24 @@ function save() {
   try { localStorage.setItem(storageKey, JSON.stringify(progress)); } catch {}
 }
 
-function celebrateCorrect(target) {
+function playIncorrectSound() {
+  try {
+    incorrectAnswerAudio.pause();
+    incorrectAnswerAudio.currentTime = 0;
+    incorrectAnswerAudio.play().catch(() => {});
+  } catch {}
+}
+
+function celebrateCorrect(target, playSound = true) {
   const cheers = ['أحسنتِ!','رائع! إجابة ذكية!','ممتاز! واصلي التألق!','يا لها من إجابة رائعة!','أبدعتِ! خطوة أخرى نحو الإتقان!'];
   const cheer = cheers[Math.floor(Math.random()*cheers.length)];
+  if (playSound) {
+    try {
+      correctAnswerAudio.pause();
+      correctAnswerAudio.currentTime = 0;
+      correctAnswerAudio.play().catch(() => {});
+    } catch {}
+  }
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return cheer;
   const host = target.closest('.panel') || target;
   host.classList.add('celebration-host');
@@ -48,9 +67,9 @@ function home() {
       <p>رتّب البلاطات، وابنِ شجرة العوامل، واتبع القفزات على خط الأعداد. اكتشف نظرية الأعداد عبر أربعة دروس تفاعلية.</p>
       <div class="actions">${next < 0 ? buttonLink('final', 'انتقل إلى الاختبار الختامي ←') : Object.keys(progress.lessons).length ? lessonLink(next, 'تابع التعلّم ←') : buttonLink('home/goal', 'تعرّف إلى هدف الموقع ↓')}${buttonLink('progress','عرض تقدّمي', true)}</div>
     </div><div class="art" aria-label="معلمة رياضيات وبطاقات تمثّل الأعداد" role="group">
+      <figure class="teacher-portrait"><img src="images/math-teacher.jpg" alt="معلمة رياضيات واقفة تشرح أمام السبورة" fetchpriority="high"></figure>
       <div class="sheet"><b>7</b>${tiles(1,7)}<bdi class="label">1 × 7</bdi></div>
       <div class="sheet alt"><b>6</b>${tiles(2,3)}<bdi class="label">2 × 3</bdi></div>
-      <figure class="teacher-portrait"><img src="images/math-teacher.jpg" alt="معلمة رياضيات تشرح أمام السبورة" fetchpriority="high"></figure>
     </div></section>
     <section class="panel goal" id="goal" aria-labelledby="goal-title">
       <h2 id="goal-title" tabindex="-1">ما هدف الموقع؟</h2>
@@ -78,7 +97,7 @@ function lesson(id, section) {
   app.innerHTML = `<article class="lesson">
     <a class="eyebrow" href="#home">مسار التعلّم</a> <span class="subtle">/ الدرس ${id+1} من 4</span>
     <h1>${item.title}</h1>
-    <section class="guide-card" aria-label="التوجيه الصوتي"><p>رحلتك للصف ${studentGrade} · ${item.description}</p><div class="actions"><button class="btn" id="guide-play" type="button">استمعي للتوجيه</button><button class="btn ghost" id="guide-next" type="button">الخطوة التالية</button><button class="btn ghost" id="guide-stop" type="button">إيقاف الصوت</button></div><p id="guide-text" class="feedback" aria-live="polite"></p></section>
+    <section class="guide-card" aria-label="التوجيه الصوتي"><p>رحلتك للصف ${studentGrade} · ${item.description}</p><div class="actions"><button class="btn" id="guide-play" type="button">استمعي للتوجيه</button><button class="btn ghost" id="guide-next" type="button">الخطوة التالية</button><button class="btn ghost" id="guide-stop" type="button">إيقاف الصوت</button></div>${id === 0 ? '<audio class="guide-recording" id="guide-recording" controls preload="none" aria-label="التسجيل الصوتي لتوجيه الدرس الأول"><source src="audio/lesson-one-guidance.mp3" type="audio/mpeg">متصفحك لا يدعم تشغيل الصوت.</audio>' : ''}<p id="guide-text" class="feedback" aria-live="polite"></p></section>
     <div class="actions">${buttonLink(`lesson-${id+1}/activity`,'جرّب النشاط',true)}${buttonLink(`lesson-${id+1}/quiz`,'اذهب إلى الاختبار',true)}</div>
     <section class="panel outcomes"><h2>ستتعلم في هذا الدرس أن</h2><ul>${item.outcomes.map(outcome=>`<li>${outcome}</li>`).join('')}</ul></section>
     <section class="panel intro"><h2>لماذا نتعلّم؟</h2><p>${item.intro}</p></section>
@@ -125,7 +144,15 @@ function setupGuide(item) {
   const sequence = [item.intro, ...item.steps, item.review];
   guideStep = 0;
   const text = document.querySelector('#guide-text');
+  const recording = document.querySelector('#guide-recording');
   function speak() {
+    if (recording && guideStep === 0) {
+      if ('speechSynthesis' in window) speechSynthesis.cancel();
+      text.textContent = sequence[guideStep];
+      recording.currentTime = 0;
+      recording.play().catch(() => { text.textContent = 'تعذّر تشغيل التسجيل. يمكنك استخدام مشغّل الصوت الظاهر هنا.'; });
+      return;
+    }
     if (!('speechSynthesis' in window)) { text.textContent = 'يمكنك قراءة خطوات الدرس هنا. ميزة الصوت غير متاحة في هذا المتصفح.'; return; }
     speechSynthesis.cancel();
     text.textContent = sequence[guideStep];
@@ -134,8 +161,8 @@ function setupGuide(item) {
     speechSynthesis.speak(utterance);
   }
   document.querySelector('#guide-play').onclick = speak;
-  document.querySelector('#guide-next').onclick = () => { guideStep = (guideStep + 1) % sequence.length; speak(); };
-  document.querySelector('#guide-stop').onclick = () => speechSynthesis.cancel();
+  document.querySelector('#guide-next').onclick = () => { recording?.pause(); guideStep = (guideStep + 1) % sequence.length; speak(); };
+  document.querySelector('#guide-stop').onclick = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); recording?.pause(); };
 }
 
 function treeMarkup(node) {
@@ -178,6 +205,7 @@ function sortActivity(target) {
     const correct = selected === 1 ? 2 : [2,11,17].includes(selected) ? 0 : 1;
     feedback.classList.toggle('error', correct !== group);
     if (correct !== group) {
+      playIncorrectSound();
       feedback.textContent = selected === 1 ? 'للعدد 1 عامل واحد فقط. ابحث عن سلة الحالة الخاصة.' : 'جرّب عدّ عوامل البلاطة. الأولي له عاملان والمركب له أكثر من عاملين.';
       return;
     }
@@ -214,6 +242,7 @@ function treeActivity(target) {
       const [a,b] = choices[option.dataset.pair];
       if (a*b !== pending || a===1) {
         const feedback = target.querySelector('.feedback');
+        playIncorrectSound();
         feedback.classList.add('error');
         feedback.textContent = 'اختر عاملين أكبر من 1 حاصل ضربهما يساوي عدد الفرع.';
         return;
@@ -241,6 +270,7 @@ function commonActivity(target) {
     const n = +b.dataset.factor;
     feedback.classList.toggle('error', !common.includes(n));
     if (!common.includes(n)) {
+      playIncorrectSound();
       feedback.textContent = `العدد ${n} لا يظهر في القائمتين معاً.`;
       return;
     }
@@ -253,6 +283,7 @@ function commonActivity(target) {
       feedback.classList.toggle('error',!correct);
       feedback.textContent = correct ? 'أحسنت! ع.م.أ للعددين 8 و12 يساوي 4.' : selected.size<3 ? 'اجمع كل العوامل المشتركة أولاً.' : 'اختر العدد الأكبر في منطقة التقاطع.';
       if(correct) feedback.textContent += ' ' + celebrateCorrect(target);
+      else playIncorrectSound();
     });
   });
   target.querySelector('.btn').onclick = ()=>{ commonActivity(target); target.querySelector('button').focus(); };
@@ -376,10 +407,12 @@ function ask(target, question, done, lessonId) {
         next.className='btn'; next.textContent='متابعة ←'; actions.append(next);
         next.onclick=()=>done(attempts===1,false);
       } else if(attempts===1) {
+        playIncorrectSound();
         const hints=['فكّر في عدد العوامل، وتذكّر أن للعدد 1 حالة خاصة.','واصل تفريع العامل المركب حتى تصبح جميع النهايات أعدادًا أولية.','العامل يقسم العدد دون باقٍ؛ ابحث عن الأكبر المشترك.','اكتب المضاعفات المشتركة الموجبة وابحث عن أولها.'];
         feedback.textContent='تلميح: '+(hints[lessonId] ?? 'اقرأ المطلوب مرة أخرى، واستبعد الخيارات التي لا توافق المفهوم.')+' حاول مرة ثانية.';
         options.forEach(button=>button.disabled=false);
       } else {
+        playIncorrectSound();
         options[correct].classList.add('correct');
         feedback.textContent='الإجابة الصحيحة: '+choices[correct]+'. '+reason;
         const next=document.createElement('button');
@@ -417,8 +450,10 @@ function placementTest() {
     const suggested=missed.length?missed:[0,1,2,3];
     const output=app.querySelector('#placement-result');
     output.innerHTML='<section class="panel"><h2>مسار البداية المقترح</h2><p>'+(missed.length?'ابدئي بمراجعة المهارات التي تحتاج إلى تدريب:':'إجاباتك صحيحة. يمكنك بدء الرحلة من الدرس الأول أو مراجعة المهارات الأربع:')+'</p><ul>'+suggested.map(id=>'<li>'+lessonLink(id,lessons[id].title+' ←')+'</li>').join('')+'</ul></section>';
+    decorateStudentSections();
     const correctCount=questions.length-missed.length;
-    if(correctCount) output.querySelector('.panel').querySelector('p').textContent+=' '+celebrateCorrect(output.querySelector('.panel'));
+    if(correctCount) output.querySelector('.panel').querySelector('p').textContent+=' '+celebrateCorrect(output.querySelector('.panel'), !missed.length);
+    if(missed.length) playIncorrectSound();
     form.hidden=true;
   };
 }
@@ -440,7 +475,9 @@ function finalExam() {
     form.hidden = true;
     const result = document.querySelector('#result');
     result.innerHTML = resultMarkup(progress.final) + `<div class="actions"><button class="btn ghost" id="retry-final">أعد الاختبار</button>${buttonLink('progress','عرض تقدّمي',true)}</div>`;
-    if(score===finalQuestions.length) result.querySelector('.panel p').textContent+=' '+celebrateCorrect(result.querySelector('.panel'));
+    decorateStudentSections();
+    if(score) result.querySelector('.panel p').textContent+=' '+celebrateCorrect(result.querySelector('.panel'), !incorrect.length);
+    if(incorrect.length) playIncorrectSound();
     result.querySelector('#retry-final').onclick = ()=>{ finalExam(); app.querySelector('input').focus(); };
     result.querySelector('h2').focus();
   };
@@ -467,6 +504,19 @@ function teacherGuide() {
     <section class="panel"><h2>التمايز بين الصفين</h2><p>اختاري الصف من القائمة الرئيسية. للصف الخامس يعرض النشاط العملي خيارين أساسيين، وللصف السادس تظهر قيم إضافية للتوسّع والتحدي.</p></section>
     <section class="panel"><h2>أخطاء شائعة للملاحظة</h2><ul><li>تصنيف العدد 1 على أنه أولي.</li><li>التوقف عند عامل مركب في شجرة العوامل.</li><li>اختيار أكبر عامل بدلًا من أكبر عامل مشترك، أو الخلط بين العامل والمضاعف.</li><li>اعتبار الصفر أول مضاعف مشترك موجب.</li></ul></section>
     <div class="actions">${buttonLink('home/path','افتح مسار الدروس ←')}</div></article>`;
+}
+
+function decorateStudentSections() {
+  app.querySelectorAll('.panel').forEach(panel => {
+    if (panel.querySelector(':scope > .student-section-image')) return;
+    const image = document.createElement('img');
+    image.className = 'student-section-image';
+    image.src = 'images/study-partners.jpg';
+    image.alt = '';
+    image.setAttribute('aria-hidden', 'true');
+    image.loading = 'lazy';
+    panel.append(image);
+  });
 }
 
 const welcome = document.querySelector('#welcome');
@@ -520,6 +570,7 @@ function route() {
       document.getElementById(section).scrollIntoView();
     }
   }
+  if (!['home','welcome'].includes(page)) decorateStudentSections();
 }
 addEventListener('hashchange',route);
 route();
