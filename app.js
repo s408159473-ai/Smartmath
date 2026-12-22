@@ -82,6 +82,7 @@ function lesson(id, section) {
     <div class="actions">${buttonLink(`lesson-${id+1}/activity`,'جرّب النشاط',true)}${buttonLink(`lesson-${id+1}/quiz`,'اذهب إلى الاختبار',true)}</div>
     <section class="panel outcomes"><h2>ستتعلم في هذا الدرس أن</h2><ul>${item.outcomes.map(outcome=>`<li>${outcome}</li>`).join('')}</ul></section>
     <section class="panel intro"><h2>لماذا نتعلّم؟</h2><p>${item.intro}</p></section>
+    <figure class="student-story lesson-students"><img src="images/study-partners.jpg" alt="طالب وطالبة يتعاونان في تعلّم الرياضيات" loading="lazy"><figcaption><strong>اكتشفا الفكرة معًا</strong><span>ناقشا المثال، جرّبا النشاط، ثم اشرحا لبعضكما كيف وصلتما إلى الحل.</span></figcaption></figure>
     ${id === 0 ? `<section class="panel media-library" aria-labelledby="prime-media-title">
       <h2 id="prime-media-title">شاهدي واكتشفي</h2>
       <p>اختاري مقطعًا، راقبي الأمثلة، ثم جرّبي تصنيف الأعداد بنفسك.</p>
